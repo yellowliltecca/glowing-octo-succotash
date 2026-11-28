@@ -1302,8 +1302,8 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 }
 
 /* Direct client contact in the sticky project stage. */
-.stage-contact{position:absolute;z-index:7;top:max(18px,env(safe-area-inset-top));right:4%;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;background:#ff360d;color:#101010;font-size:13px;font-weight:700;line-height:1.2;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s}
+.stage-contact{position:absolute;z-index:7;top:max(18px,env(safe-area-inset-top));right:4%;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;background:#229ED9;color:#fff;border-radius:24px;font-size:13px;font-weight:700;line-height:1.2;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s}
 .stage-contact.is-visible{opacity:1;visibility:visible;pointer-events:auto}
 .stage-contact svg{width:19px;height:19px;flex:none}
-.stage-contact:hover{background:#ff5837}
+.stage-contact:hover{background:#168ac2}
 @media(max-width:720px){.stage-contact{right:4%;top:12px;padding:10px 13px}}
