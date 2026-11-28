@@ -776,9 +776,18 @@ if (phone) {
       if (!entranceTouch.triggered) {
         entranceTouch.triggered = true;
         entranceAnimating = true;
-        window.scrollTo({top: phoneTop + phoneSpan * .8, behavior: reduced.matches ? 'instant' : 'smooth'});
-        clearTimeout(entranceTimer);
-        entranceTimer = setTimeout(() => { entranceAnimating = false; }, 1200);
+        const start = scrollY;
+        const target = phoneTop + phoneSpan * .8;
+        const duration = reduced.matches ? 0 : 1800;
+        const started = performance.now();
+        const animateEntrance = now => {
+          const p = duration ? Math.min(1, (now - started) / duration) : 1;
+          const eased = p * p * (3 - 2 * p);
+          window.scrollTo({top: start + (target - start) * eased, behavior: 'instant'});
+          if (p < 1) requestAnimationFrame(animateEntrance);
+          else entranceAnimating = false;
+        };
+        requestAnimationFrame(animateEntrance);
       }
     }
   }, {passive: false});
