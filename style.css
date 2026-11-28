@@ -1374,3 +1374,26 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
  #projects .editorial-work .work-tags{font-size:9px;letter-spacing:.08em;font-weight:500}
  #projects .editorial-work .work-cta{grid-column:2;max-width:none;justify-self:start;align-self:start;font-size:10px;letter-spacing:.10em;padding-bottom:6px;margin-top:3px}
 }
+
+/* Mobile entrance: separate headline lines and keep the swipe cue below the device. */
+.phone-preview .stage{background:var(--paper)}
+.phone-preview .wall::before{will-change:opacity}
+.phone-preview .phone-start-note{bottom:max(10px,env(safe-area-inset-bottom));padding:3px 0;background:transparent}
+.phone-preview .scroll-note{display:none}
+.phone-preview .viewer{gap:9px}
+.phone-preview .swipe-label{font-weight:600;letter-spacing:.015em}
+.phone-preview .topic-track button.project-choice{width:min(78vw,340px)}
+.phone-preview .stage-contact{top:12px}
+@media(max-width:720px) and (orientation:portrait){
+  .phone-preview .mobile-poster-type{width:min(80%,35svh)}
+  .mobile-poster-type text{stroke-width:1.6px!important}
+  .phone-preview .intro .lead{font-style:normal}
+  .phone-preview .editorial-index{margin-top:9px}
+}
+@media(max-width:720px) and (orientation:portrait) and (max-height:650px){
+  .phone-preview .mobile-poster-type{width:min(80%,29svh)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .phone-preview .viewer{gap:3px}
+  .phone-preview .topic-track button.project-choice{width:min(52vw,280px)}
+}
