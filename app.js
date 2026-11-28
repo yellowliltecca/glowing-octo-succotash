@@ -207,6 +207,7 @@ function updateProjectControls(index) {
     button.classList.toggle('is-active', i === index);
     button.setAttribute('aria-pressed', String(i === index));
   });
+  if (phone) q('.project-count').textContent = (index + 1) + ' / ' + projects.length;
   launch.href = projects[index].url;
   launch.textContent = 'Открыть ' + projects[index].name;
 }
@@ -551,11 +552,15 @@ function measurePhone() {
   const aspect = 4 / 3;
   const width = Math.min(w - 24, (h - footerHeight - 3 * gap) * .82 * aspect);
   const height = width / aspect;
-  const startWidth = Math.min(w * (wide ? .42 : .60), h * .28 * aspect, width);
+  const introBottom = intro.offsetTop + intro.offsetHeight;
+  const clearance = Math.max(1, h - introBottom - 36);
+  const startWidth = Math.min(w * (wide ? .42 : .79), (wide ? h * .28 : clearance * .85) * aspect, width);
+  const startY = wide ? h * .69 - startWidth / aspect / 2
+    : introBottom + (h - introBottom - startWidth / aspect) * .40;
   const top = (h - height - footerHeight - gap) / 2;
   rig.style.width = width + 'px';
   rig.style.height = height + 'px';
-  phoneLayout = {w, h, width, height, initialScale: startWidth / width, top};
+  phoneLayout = {w, width, startY, startX: wide ? w * .70 : w * .54, initialScale: startWidth / width, top};
   viewer.style.top = (top + height + gap) + 'px';
   phoneSpan = scrollSpan();
   phoneTop = scrollY + journey.getBoundingClientRect().top;
@@ -571,11 +576,11 @@ function paintPhone() {
   const progress = clamp((scrollY - phoneTop) / phoneSpan);
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
-  const {w, h, width, height, initialScale, top} = phoneLayout;
+  const {w, width, startX, startY, initialScale, top} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
   const scale = mix(initialScale, 1, t);
-  const x = mix(w * .64, w / 2, t) - width * scale / 2;
-  const y = mix(h * .69 - height * initialScale / 2, top, t);
+  const x = mix(startX, w / 2, t) - width * scale / 2;
+  const y = mix(startY, top, t);
   rig.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
   const fade = ease(clamp(progress / .32));
   intro.style.opacity = stripe.style.opacity = shadow.style.opacity = 1 - fade;
@@ -711,6 +716,7 @@ updateProjectControls(0);
 if (phone) {
   measurePhone();
   const observer = new ResizeObserver(measurePhone);
+  observer.observe(intro);
   observer.observe(stage);
   observer.observe(viewer);
   let pendingSelection = false;
