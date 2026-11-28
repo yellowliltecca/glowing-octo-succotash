@@ -1333,3 +1333,42 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
  .phone-preview .phone-dots button{min-height:32px}
  .phone-preview .phone-start-note{font-size:10px;padding:3px 6px}
 }
+
+/* Editorial project index — one composed case study per row, inspired by the approved mockup. */
+#projects{background:#f5f4f0;color:#101010;padding:clamp(32px,5vw,82px) 5%;font-family:var(--portfolio-font)}
+#projects .projects-heading,#projects #rows{max-width:1320px;margin-inline:auto}
+#projects .projects-heading{border:0;padding:0;margin-bottom:clamp(22px,3vw,44px)}
+#projects .project-index-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(12px,2vw,24px);font-size:clamp(10px,1.3vw,17px);font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+#projects .project-index-mark{display:flex;align-items:center;gap:12px;color:#c63511}
+#projects .project-index-mark::before{content:"";width:clamp(20px,7vw,80px);height:1px;background:currentColor}
+#projects .projects-title-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);align-items:end;gap:clamp(16px,3vw,50px)}
+#projects h2.works-title{margin:0;padding:0;color:#101010;font-family:"Portfolio Black Condensed","Arial Narrow",sans-serif;font-weight:900;font-size:clamp(42px,8.4vw,132px);line-height:.86;letter-spacing:-.055em;white-space:normal;text-align:left}
+#projects h2.works-title span{display:block}
+#projects h2.works-title span:last-child{color:#ff360d}
+#projects .portfolio-disclaimer{margin:0 0 2px;max-width:34ch;font-size:clamp(11px,1.2vw,17px);font-weight:600;line-height:1.55;letter-spacing:.075em;text-transform:uppercase;color:#303030}
+#projects #rows{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,3.8vw,52px);counter-reset:none}
+#projects .editorial-work{display:block;width:100%;min-width:0;background:transparent;border:0;border-bottom:1px solid #101010;border-radius:0!important;padding:0 0 clamp(16px,2.2vw,30px);margin:0;text-align:left;color:#101010;overflow:hidden;font:inherit;box-shadow:none}
+#projects .editorial-work>img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:2.45;object-fit:cover;object-position:center;border-radius:0;filter:none;transition:none}
+#projects .editorial-work span{padding:0;border:0;margin:0;text-decoration:none;color:inherit;line-height:inherit;font-weight:inherit}
+#projects .editorial-work span::before{content:none}
+#projects .editorial-work .work-caption{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,32px);padding-top:clamp(12px,1.7vw,22px)}
+#projects .editorial-work .work-number{font-family:"Portfolio Black Condensed","Arial Narrow",sans-serif;font-weight:900;font-size:clamp(43px,8vw,106px);line-height:.88;letter-spacing:-.06em;display:flex;align-items:center;gap:clamp(10px,1.5vw,22px)}
+#projects .editorial-work .work-number::after{content:"";display:block;width:2px;height:.8em;background:#ff360d;transform:skewX(-18deg)}
+#projects .editorial-work .work-copy{min-width:0;display:grid;gap:clamp(6px,1vw,12px)}
+#projects .editorial-work .work-name{display:block;font-family:"Portfolio Black Condensed","Arial Narrow",sans-serif;font-weight:900;font-size:clamp(22px,4.2vw,57px);line-height:.98;letter-spacing:-.025em;text-transform:uppercase;overflow-wrap:normal}
+#projects .editorial-work .work-tags{display:block;font-size:clamp(10px,1.2vw,15px);font-weight:700;letter-spacing:.13em;line-height:1.5;color:#404040}
+#projects .editorial-work .work-cta{font-size:clamp(10px,1.25vw,15px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;max-width:12ch;line-height:1.4;border-bottom:1px solid #ff360d;padding-bottom:5px;align-self:center}
+#projects .editorial-work:focus-visible{outline:2px solid #c63511;outline-offset:5px}
+@media(hover:hover){#projects .editorial-work:hover .work-name,#projects .editorial-work:hover .work-cta{color:#c63511}}
+@media(max-width:720px){
+ #projects{padding:34px 5% 42px}
+ #projects .projects-title-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ #projects h2.works-title{font-size:clamp(38px,12.1vw,83px);letter-spacing:-.055em}
+ #projects .portfolio-disclaimer{font-size:10px;max-width:40ch}
+ #projects .editorial-work>img{aspect-ratio:1.78;object-fit:contain;background:#e8e7e4}
+ #projects .editorial-work .work-caption{grid-template-columns:auto minmax(0,1fr);gap:7px 12px;align-items:start}
+ #projects .editorial-work .work-number{font-size:clamp(45px,13vw,78px);grid-row:span 2}
+ #projects .editorial-work .work-name{font-size:clamp(22px,7vw,44px)}
+ #projects .editorial-work .work-tags{font-size:9px;letter-spacing:.09em}
+ #projects .editorial-work .work-cta{grid-column:2;max-width:none;justify-self:start;align-self:start;font-size:10px;letter-spacing:.11em}
+}
