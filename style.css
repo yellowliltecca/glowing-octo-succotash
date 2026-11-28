@@ -1287,3 +1287,16 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
  .phone-preview .mobile-poster-type{width:min(100%,32svh)}
  .phone-preview .editorial-index{display:none}
 }
+
+/* Match the reference's tall, tightly packed poster lettering; keep stripe untouched. */
+@media(max-width:720px) and (orientation:portrait){
+ .phone-preview .mobile-poster-type{width:min(82%,39svh);height:auto}
+ .mobile-poster-type text{letter-spacing:-4px;stroke-width:3px!important;stroke-linejoin:round}
+ .phone-preview .intro .lead{font-weight:500;max-width:21ch;margin-top:8px;line-height:1.2}
+ .phone-preview .intro .action{width:min(56%,230px);text-align:center;box-sizing:border-box}
+ .phone-preview .editorial-index{margin-top:11px}
+ .phone-preview .editorial-index b{color:#101010}
+}
+@media(max-width:720px) and (orientation:portrait) and (max-height:650px){
+ .phone-preview .mobile-poster-type{width:min(82%,31svh)}
+}
