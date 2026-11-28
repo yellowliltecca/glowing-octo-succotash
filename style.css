@@ -1273,7 +1273,7 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
  .mobile-poster-type text{font-family:"Portfolio Black Condensed","Arial Narrow",sans-serif;font-weight:900;font-style:normal;letter-spacing:-3px}
  .mobile-poster-type .type-black{fill:#101010;stroke:#101010;stroke-width:1.3px;paint-order:stroke fill}
  .mobile-poster-type .type-orange{fill:#ff360d;stroke:#ff360d;stroke-width:1.3px;paint-order:stroke fill}
- .phone-preview .stripe{clip-path:none;background:#ff360d;width:100%;height:100%;inset:0;mask-image:none;-webkit-mask-image:none;clip-path:polygon(81% 0,100% 0,100% 100%,59% 100%,70% 55%,82% 55%,87% 53%,90% 49%,90% 45%,87% 41%,82% 39%,72% 39%)}
+
  .phone-preview .editorial-kicker{margin-bottom:5px;font-size:clamp(9px,2.6vw,12px);letter-spacing:.13em}
  .phone-preview .intro .lead{font-size:clamp(15px,4.4vw,20px);line-height:1.18;margin:9px 0 0;max-width:23ch}
  .phone-preview .intro .action{margin-top:12px;padding:12px 16px;min-height:44px}
