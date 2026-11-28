@@ -624,6 +624,7 @@ function paintPhone() {
   viewer.style.opacity = reveal;
   viewer.style.visibility = reveal ? 'visible' : 'hidden';
   viewer.inert = reveal < .85;
+  document.querySelector('.stage-contact')?.classList.toggle('is-visible', reveal >= .85);
 }
 
 function paint() {
