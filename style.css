@@ -1164,3 +1164,76 @@ html{scroll-behavior:smooth}
   .phone-dots button{height:32px}
   .phone-preview .phone-start-note{bottom:8px;font-size:9px}
 }
+
+/* Editorial brutalism — approved visual direction, existing device interaction retained. */
+:root{--cobalt:#ff360d;--marine:#101010;--editorial:#ff360d;--paper:#f5f4f0}
+html,body{background:var(--paper);color:#101010}
+.stage{background:var(--paper)}
+.wall{background:var(--paper)}
+.wall::after{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#1515150b calc(25% - 1px),#1515150b 25%)}
+.stripe{background:var(--editorial);clip-path:polygon(75% 0,100% 0,100% 100%,46% 100%)}
+.desk{background:linear-gradient(110deg,#e1e0dc,#f5f4f0 70%,#d1d0cc);box-shadow:none}
+header{border-bottom:1px solid #10101024;padding:18px 4%;align-items:center}
+header .wordmark{color:#101010;font-weight:800;letter-spacing:-.06em}
+header nav{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+header nav a,header nav a:last-child,header nav .home-link{background:none;color:#101010;border:0;border-radius:0;font-weight:700}
+header nav a:hover{color:var(--editorial)}
+header .author{background:var(--editorial);color:#101010;border:0;border-radius:0;box-shadow:none;font-weight:800}
+.intro h1.poster-title .poster-line--design,.intro h1.poster-title .poster-line--blue{color:#101010;-webkit-text-fill-color:#101010;font-style:normal;font-size:1em;line-height:.84;letter-spacing:-.075em;transform:none}
+.intro h1.poster-title .poster-line--blue{color:var(--editorial);-webkit-text-fill-color:var(--editorial)}
+.intro h1.poster-title .poster-line--outline{display:none}
+.intro .lead{color:#101010;font-size:clamp(16px,1.8vw,26px);max-width:23ch;line-height:1.25;margin:18px 0 0}
+.intro .action{background:#101010;color:white;border:0;border-radius:0;box-shadow:none;margin:18px 0 0;width:auto;padding:14px 20px;font-weight:700}
+.intro .action:hover{background:var(--editorial);color:#101010}
+.editorial-kicker{font:600 11px/1.3 Arial,sans-serif;letter-spacing:.13em;margin-bottom:16px;text-transform:uppercase}
+.editorial-index{display:flex;align-items:center;gap:12px;margin-top:24px;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.1em}
+.editorial-index b{font-size:30px;letter-spacing:-.06em}
+.editorial-index::after{content:"";height:1px;width:60px;background:#101010}
+#about{background:#101010;color:#fff}
+.statement{background:#101010;color:#fff;grid-template-columns:1.6fr 1fr;padding:6vw 4%;gap:5vw;border:0}
+.statement h2.motion-title{font-family:"Portfolio Black Condensed","Arial Narrow",sans-serif;font-weight:900;color:#fff;font-size:clamp(36px,5.7vw,100px);line-height:.9;letter-spacing:-.065em}
+.statement h2.motion-title span{color:inherit}
+.statement h2.motion-title .motion-title__dot{color:var(--editorial)}
+.statement h2.motion-title i{display:none}
+.statement>p:last-child{color:#ddd;font-size:clamp(15px,1.4vw,22px);line-height:1.5;margin:0}
+#projects{background:var(--paper);color:#101010;padding:4vw;border:0}
+.projects-heading{border-bottom:1px solid #101010;padding-bottom:18px;margin-bottom:22px}
+#projects h2.works-title{font-family:"Portfolio Black Condensed","Arial Narrow",sans-serif;font-style:normal;font-weight:900;color:#101010;font-size:clamp(40px,7vw,115px);white-space:normal;line-height:.9}
+.works-title::before{display:none}
+#rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;counter-reset:work}
+.work-poster{counter-increment:work;position:relative;background:transparent;border:0;border-radius:0!important;color:#101010;text-align:left;overflow:hidden}
+.work-poster img{display:block;width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:0;filter:none}
+.work-poster span{display:block;padding:13px 0;border-bottom:1px solid #101010;font-size:15px}
+.work-poster span::before{content:counter(work,decimal-leading-zero) " / ";color:#a4260a;font-weight:800}
+.topic-track button.project-choice{border-radius:0;background:#fff;box-shadow:none;border:1px solid #bdbdb9}
+.topic-track button.project-choice.is-active{border-color:var(--editorial);box-shadow:inset 0 0 0 1px var(--editorial)}
+.project-choice__thumb{border-radius:0}
+.viewer #launch{background:#101010;color:#fff;border-radius:0}
+.viewer #launch:hover{background:var(--editorial);color:#101010}
+.phone-dots button[aria-pressed="true"]::after{background:var(--editorial)}
+footer{background:#101010;color:white;border:0;padding:24px 4%}
+@media(min-width:721px){
+ .intro{left:4%;top:clamp(88px,15svh,150px)}
+ .intro h1.poster-title{font-size:clamp(65px,min(10vw,18svh),190px);width:53vw}
+}
+@media(max-width:720px){
+ .phone-preview header{background:var(--paper)}
+ .phone-preview .intro{top:clamp(72px,12svh,110px)}
+ .phone-preview .intro h1.poster-title{font-size:clamp(45px,min(16vw,10svh),85px)}
+ .phone-preview .intro h1.poster-title .poster-line--design,.phone-preview .intro h1.poster-title .poster-line--blue{transform:none}
+ .phone-preview .stripe{clip-path:polygon(86% 0,100% 0,100% 100%,58% 100%)}
+ .editorial-kicker{font-size:9px;margin-bottom:9px}
+ .editorial-index{margin-top:12px;font-size:9px}
+ .editorial-index b{font-size:22px}
+ .phone-preview .intro .lead{font-size:15px;margin-top:10px}
+ .phone-preview .intro .action{margin-top:10px}
+ .statement{display:block;padding:48px 6%}
+ .statement h2.motion-title{font-size:clamp(36px,9vw,62px)}
+ #projects{padding:36px 5%}
+ #rows{grid-template-columns:1fr;gap:20px}
+ #projects h2.works-title{font-size:clamp(38px,10vw,65px)}
+ .phone-preview .topic-track button.project-choice{border-radius:0}
+ .phone-preview .topic-track button.project-choice.is-active{border-color:var(--editorial);box-shadow:inset 0 0 0 1px var(--editorial)}
+}
+@media(max-height:650px){.editorial-index{display:none}}
+@media(orientation:landscape) and (max-height:520px){.phone-preview .intro{top:20%;left:5%;width:43%}.phone-preview .intro h1.poster-title{font-size:clamp(30px,min(7.5vw,12svh),54px)}.editorial-kicker{margin-bottom:5px}}
