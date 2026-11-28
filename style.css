@@ -1025,3 +1025,16 @@ html{scroll-behavior:smooth}
 }
 .topic-track.is-snapping{transition:transform .32s cubic-bezier(.2,.72,.2,1)}
 @media(prefers-reduced-motion:reduce){.topic-track.is-snapping{transition:none}}
+
+.phone-preview .journey{height:225svh}
+.phone-preview .stage{height:100svh;min-height:0}
+.phone-preview .rig{left:0;top:0;width:800px;height:510px;transform-origin:center}
+.phone-preview .base{transform:rotateX(82deg)}
+.phone-preview .phone-poster{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.phone-preview .topic-window{
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  touch-action:pan-x pan-y pinch-zoom;overscroll-behavior-x:contain;scrollbar-width:none;
+}
+.phone-preview .topic-window::-webkit-scrollbar{display:none}
+.phone-preview .topic-track{transform:none;will-change:auto}
+.phone-preview .project-choice{scroll-snap-align:center;transition:none}

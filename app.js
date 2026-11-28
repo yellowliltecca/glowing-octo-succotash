@@ -139,6 +139,20 @@ const launch = q('#launch');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 let activeFrame = q('.glass iframe');
+const phone = matchMedia('(max-width:720px), (pointer:coarse) and (max-width:1000px)').matches;
+let poster;
+if (phone) {
+  document.documentElement.classList.add('phone-preview');
+  document.documentElement.classList.remove('entering');
+  poster = new Image();
+  poster.className = 'phone-poster';
+  poster.alt = projects[0].name;
+  poster.src = projects[0].image;
+  activeFrame.replaceWith(poster);
+  activeFrame = null;
+} else {
+  activeFrame.src = projects[0].url;
+}
 let pendingFrame = null;
 let switchToken = 0;
 let selected = 0;
@@ -196,11 +210,16 @@ function updateProjectControls(index) {
 
 function showProject(index) {
   index = Math.max(0, Math.min(projects.length - 1, index));
-  updateProjectControls(index);
   if (index === selected) return;
+  updateProjectControls(index);
 
   selected = index;
   const project = projects[index];
+  if (phone) {
+    poster.src = project.image;
+    poster.alt = project.name;
+    return;
+  }
   const url = project.url;
   const token = ++switchToken;
 
@@ -259,6 +278,14 @@ function finishProgrammaticScroll() {
 function moveTo(index, instant = false) {
   index = Math.max(0, Math.min(projects.length - 1, index));
   showProject(index);
+  if (phone) {
+    topicWindow.scrollTo({left: index * phonePitch, behavior: 'instant'});
+    const relativeTop = journey.getBoundingClientRect().top;
+    if (relativeTop > -phoneSpan * .7 || relativeTop < -phoneSpan) {
+      window.scrollTo({top: phoneTop + phoneSpan * .8, behavior: reduced.matches ? 'instant' : 'smooth'});
+    }
+    return;
+  }
   const targetProgress = CAROUSEL_START + index * CAROUSEL_STEP;
   const snapNow = instant || reduced.matches;
   programmaticTarget = snapNow ? null : index;
@@ -406,6 +433,7 @@ let wheelDistance = 0;
 let wheelStartIndex = 0;
 let wheelActive = false;
 topicWindow.addEventListener('wheel', event => {
+  if (phone) return;
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
   event.preventDefault();
   if (!wheelActive) {
@@ -425,6 +453,7 @@ topicWindow.addEventListener('wheel', event => {
 }, {passive: false});
 
 topicWindow.addEventListener('pointerdown', event => {
+  if (phone) return;
   if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
   suppressClick = false;
   const startIndex = Math.round(projectPositionFromProgress(currentProgress()));
@@ -502,8 +531,57 @@ function scheduleProjectSync() {
   projectCommitTimer = window.setTimeout(syncProjectFromScroll, 180);
 }
 
+let phonePitch = 1;
+let phoneSpan = 1;
+let phoneTop = 0;
+let phoneLayout;
+let previousPhoneProgress = -1;
+
+function measurePhone() {
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  const wide = w > h;
+  const footerHeight = viewer.offsetHeight;
+  const gap = wide ? 6 : 14;
+  const start = Math.min(w * (wide ? .42 : .60) / 800, h * .28 / 640);
+  const end = Math.min((w - 24) / 800, (h - footerHeight - 3 * gap) * .82 / 640);
+  // Reserve the projected keyboard and the entire selector before centering the scene.
+  const groupHeight = 640 * end + footerHeight + gap;
+  const top = (h - groupHeight) / 2;
+  phoneLayout = {w, h, start, end, endY: top + 255 * end};
+  viewer.style.top = (top + 640 * end + gap) + 'px';
+  phoneSpan = scrollSpan();
+  phoneTop = scrollY + journey.getBoundingClientRect().top;
+  const first = topicButtons[0];
+  phonePitch = topicButtons[1].offsetLeft - first.offsetLeft;
+  track.style.paddingInline = Math.max(0, (topicWindow.clientWidth - first.offsetWidth) / 2) + 'px';
+  topicWindow.scrollLeft = selected * phonePitch;
+  previousPhoneProgress = -1;
+  requestPaint();
+}
+
+function paintPhone() {
+  const progress = clamp((scrollY - phoneTop) / phoneSpan);
+  if (progress === previousPhoneProgress) return;
+  previousPhoneProgress = progress;
+  const {w, h, start, end, endY} = phoneLayout;
+  const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
+  const x = mix(w * .64, w / 2, t);
+  const y = mix(h * .69, endY, t);
+  rig.style.transform = 'translate3d(' + (x - 400) + 'px,' + (y - 255) + 'px,0) scale(' + mix(start, end, t) + ')';
+  laptop.style.transform = 'rotateZ(' + mix(-3, 0, t) + 'deg) rotateY(' + mix(-20, 0, t) + 'deg)';
+  const fade = ease(clamp(progress / .32));
+  intro.style.opacity = stripe.style.opacity = shadow.style.opacity = 1 - fade;
+  intro.inert = fade > .75;
+  const reveal = ease(clamp((progress - .55) / .15));
+  viewer.style.opacity = reveal;
+  viewer.style.visibility = reveal ? 'visible' : 'hidden';
+  viewer.inert = reveal < .85;
+}
+
 function paint() {
   pendingPaint = false;
+  if (phone) return paintPhone();
   const width = stage.clientWidth;
   const height = stage.clientHeight;
   const compactLandscape = width <= 900 && height <= 520 && width > height;
@@ -582,13 +660,14 @@ function requestPaint() {
   }
 }
 
-activeFrame.addEventListener('load', () => scrollInside(lastProgress, true), {once: true});
+activeFrame?.addEventListener('load', () => scrollInside(lastProgress, true), {once: true});
 window.addEventListener('scroll', () => {
   requestPaint();
-  scheduleProjectSync();
+  if (!phone) scheduleProjectSync();
 }, {passive: true});
 window.addEventListener('scrollend', finishProgrammaticScroll, {passive: true});
 window.addEventListener('resize', () => {
+  if (phone) return;
   fitProjectFrame(activeFrame);
   if (pendingFrame) fitProjectFrame(pendingFrame);
   viewerLayoutReady = false;
@@ -596,6 +675,7 @@ window.addEventListener('resize', () => {
   requestPaint();
 });
 reduced.addEventListener('change', () => {
+  previousPhoneProgress = -1;
   viewerLayoutReady = false;
   requestPaint();
 });
@@ -608,7 +688,7 @@ q('.display-hinge').addEventListener('animationend', event => {
 
 // Warm the tiny local project entry pages in the browser cache without loading three live iframes.
 function prefetchProjectPages() {
-  if (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '')) return;
+  if (phone || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '')) return;
   projects.slice(1).forEach(project => {
     const link = document.createElement('link');
     link.rel = 'prefetch';
@@ -621,5 +701,21 @@ if ('requestIdleCallback' in window) requestIdleCallback(prefetchProjectPages, {
 else window.setTimeout(prefetchProjectPages, 1500);
 
 updateProjectControls(0);
-updateCarousel(0);
+if (phone) {
+  measurePhone();
+  const observer = new ResizeObserver(measurePhone);
+  observer.observe(stage);
+  observer.observe(viewer);
+  let pendingSelection = false;
+  topicWindow.addEventListener('scroll', () => {
+    if (pendingSelection) return;
+    pendingSelection = true;
+    requestAnimationFrame(() => {
+      pendingSelection = false;
+      showProject(Math.round(topicWindow.scrollLeft / phonePitch));
+    });
+  }, {passive: true});
+} else {
+  updateCarousel(0);
+}
 paint();
