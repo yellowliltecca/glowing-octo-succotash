@@ -144,6 +144,9 @@ if (phone) {
   for (const project of projects) project.image = 'art/phone/' + project.slug + '.webp?v=fit2';
 }
 let poster;
+let phoneDots = [];
+let phoneCue;
+let phoneSelectionTimer = 0;
 if (phone) {
   document.documentElement.classList.add('phone-preview');
   document.documentElement.classList.remove('entering');
@@ -153,6 +156,25 @@ if (phone) {
   poster.src = projects[0].image;
   rig.replaceChildren(poster);
   activeFrame = null;
+  q('.swipe-label span').textContent = 'Свайпните по карточкам';
+  q('.project-count').setAttribute('aria-live', 'polite');
+  phoneCue = document.createElement('div');
+  phoneCue.className = 'phone-start-note';
+  phoneCue.textContent = '08 ПРОЕКТОВ · ПРОКРУТИТЕ ВНИЗ';
+  stage.append(phoneCue);
+  const dots = document.createElement('div');
+  dots.className = 'phone-dots';
+  dots.setAttribute('role', 'group');
+  dots.setAttribute('aria-label', 'Переключение проектов');
+  phoneDots = projects.map((project, index) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', 'Выбрать ' + project.name);
+    dot.addEventListener('click', () => moveTo(index));
+    dots.append(dot);
+    return dot;
+  });
+  q('.viewer-footer').prepend(dots);
 } else {
   activeFrame.src = projects[0].url;
 }
@@ -207,7 +229,10 @@ function updateProjectControls(index) {
     button.classList.toggle('is-active', i === index);
     button.setAttribute('aria-pressed', String(i === index));
   });
-  if (phone) q('.project-count').textContent = (index + 1) + ' / ' + projects.length;
+  if (phone) {
+    q('.project-count').textContent = String(index + 1).padStart(2, '0') + ' / ' + String(projects.length).padStart(2, '0');
+    phoneDots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
+  }
   launch.href = projects[index].url;
   launch.textContent = 'Открыть ' + projects[index].name;
 }
@@ -283,6 +308,7 @@ function moveTo(index, instant = false) {
   index = Math.max(0, Math.min(projects.length - 1, index));
   showProject(index);
   if (phone) {
+    window.clearTimeout(phoneSelectionTimer);
     topicWindow.scrollTo({left: index * phonePitch, behavior: 'instant'});
     const relativeTop = journey.getBoundingClientRect().top;
     if (relativeTop > -phoneSpan * .7 || relativeTop < -phoneSpan) {
@@ -548,26 +574,33 @@ function measurePhone() {
   const h = stage.clientHeight;
   const wide = w > h;
   const footerHeight = viewer.offsetHeight;
-  const gap = wide ? 6 : 14;
+  const gap = wide ? 6 : 12;
   const aspect = 4 / 3;
-  const width = Math.min(w - 24, (h - footerHeight - 3 * gap) * .82 * aspect);
+  const edge = wide ? 8 : 16;
+  const width = Math.max(1, Math.min(w - 2 * edge, Math.max(1, h - footerHeight - gap - 2 * edge) * aspect));
   const height = width / aspect;
   const introBottom = intro.offsetTop + intro.offsetHeight;
-  const clearance = Math.max(1, h - introBottom - 36);
-  const startWidth = Math.min(w * (wide ? .42 : .79), (wide ? h * .28 : clearance * .85) * aspect, width);
-  const startY = wide ? h * .69 - startWidth / aspect / 2
-    : introBottom + (h - introBottom - startWidth / aspect) * .40;
-  const top = (h - height - footerHeight - gap) / 2;
+  const clearance = Math.max(1, h - introBottom - 38);
+  const startWidth = Math.max(1, Math.min(w * (wide ? .43 : .86), (wide ? h * .62 : clearance) * aspect, width));
+  const startHeight = startWidth / aspect;
+  const startY = wide ? Math.max(edge, (h - startHeight) * .52) :
+    Math.max(introBottom + 6, introBottom + (clearance - startHeight) / 2);
+  const top = Math.max(edge, (h - height - footerHeight - gap) / 2);
   rig.style.width = width + 'px';
   rig.style.height = height + 'px';
-  phoneLayout = {w, width, startY, startX: wide ? w * .70 : w * .54, initialScale: startWidth / width, top};
+  phoneLayout = {w, width, startY, startX: wide ? w * .73 : w / 2, initialScale: startWidth / width, top};
   viewer.style.top = (top + height + gap) + 'px';
   phoneSpan = scrollSpan();
   phoneTop = scrollY + journey.getBoundingClientRect().top;
   const first = topicButtons[0];
-  phonePitch = topicButtons[1].offsetLeft - first.offsetLeft;
-  track.style.paddingInline = Math.max(0, (topicWindow.clientWidth - first.offsetWidth) / 2) + 'px';
-  topicWindow.scrollLeft = selected * phonePitch;
+  const pitch = topicButtons[1].offsetLeft - first.offsetLeft;
+  const padding = Math.max(0, (topicWindow.clientWidth - first.offsetWidth) / 2) + 'px';
+  const geometryChanged = Math.abs(phonePitch - pitch) > .5 || track.style.paddingInline !== padding;
+  phonePitch = Math.max(1, pitch);
+  if (geometryChanged) {
+    track.style.paddingInline = padding;
+    topicWindow.scrollLeft = selected * phonePitch;
+  }
   previousPhoneProgress = -1;
   requestPaint();
 }
@@ -583,7 +616,7 @@ function paintPhone() {
   const y = mix(startY, top, t);
   rig.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
   const fade = ease(clamp(progress / .32));
-  intro.style.opacity = stripe.style.opacity = shadow.style.opacity = 1 - fade;
+  intro.style.opacity = stripe.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
   intro.inert = fade > .75;
   const reveal = ease(clamp((progress - .55) / .15));
   viewer.style.opacity = reveal;
@@ -719,15 +752,15 @@ if (phone) {
   observer.observe(intro);
   observer.observe(stage);
   observer.observe(viewer);
-  let pendingSelection = false;
+  const settlePhoneSelection = () => {
+    window.clearTimeout(phoneSelectionTimer);
+    showProject(Math.round(topicWindow.scrollLeft / phonePitch));
+  };
   topicWindow.addEventListener('scroll', () => {
-    if (pendingSelection) return;
-    pendingSelection = true;
-    requestAnimationFrame(() => {
-      pendingSelection = false;
-      showProject(Math.round(topicWindow.scrollLeft / phonePitch));
-    });
+    window.clearTimeout(phoneSelectionTimer);
+    phoneSelectionTimer = window.setTimeout(settlePhoneSelection, 100);
   }, {passive: true});
+  topicWindow.addEventListener('scrollend', settlePhoneSelection, {passive: true});
 } else {
   updateCarousel(0);
 }
