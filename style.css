@@ -1038,3 +1038,27 @@ html{scroll-behavior:smooth}
 .phone-preview .topic-window::-webkit-scrollbar{display:none}
 .phone-preview .topic-track{transform:none;will-change:auto}
 .phone-preview .project-choice{scroll-snap-align:center;transition:none}
+
+/* Phone preview is one flat surface sized to its final on-screen dimensions. */
+.phone-preview .rig{
+  perspective:none;transform-style:flat;transform-origin:0 0;
+  backface-visibility:visible;will-change:auto;
+}
+.phone-preview .rig>.phone-poster{
+  position:absolute;inset:0 2% auto;width:96%;height:80%;
+  border:clamp(3px,1vw,6px) solid #18202a;border-bottom-width:6px;
+  border-radius:7px 7px 3px 3px;background:#18202a;
+}
+.phone-preview .rig::before{
+  content:"";position:absolute;inset:79% 0 2%;
+  clip-path:polygon(2% 0,98% 0,100% 91%,99% 100%,1% 100%,0 91%);
+  background:linear-gradient(#151b24,#303946 82%,#10151b 91%);
+}
+.phone-preview .rig::after{
+  content:"";position:absolute;inset:81% 9% 10%;
+  background:repeating-linear-gradient(0deg,transparent 0 22%,#3c4551 22% 26%),
+             repeating-linear-gradient(90deg,#141b23 0 6%,#3c4551 6% 6.8%);
+}
+.phone-preview .surface-shadow{display:none}
+.phone-preview :is(.stripe,.intro,.viewer){will-change:auto}
+.phone-preview .topic-window{mask-image:none;-webkit-mask-image:none}

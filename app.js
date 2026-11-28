@@ -140,6 +140,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 let activeFrame = q('.glass iframe');
 const phone = matchMedia('(max-width:720px), (pointer:coarse) and (max-width:1000px)').matches;
+if (phone) {
+  for (const project of projects) project.image = 'art/phone/' + project.slug + '.webp';
+}
 let poster;
 if (phone) {
   document.documentElement.classList.add('phone-preview');
@@ -148,7 +151,7 @@ if (phone) {
   poster.className = 'phone-poster';
   poster.alt = projects[0].name;
   poster.src = projects[0].image;
-  activeFrame.replaceWith(poster);
+  rig.replaceChildren(poster);
   activeFrame = null;
 } else {
   activeFrame.src = projects[0].url;
@@ -184,7 +187,7 @@ function fitProjectFrame(frame) {
 }
 
 fitProjectFrame(activeFrame);
-if ('ResizeObserver' in window) {
+if (!phone && 'ResizeObserver' in window) {
   const previewResizeObserver = new ResizeObserver(() => {
     fitProjectFrame(activeFrame);
     if (pendingFrame) fitProjectFrame(pendingFrame);
@@ -330,19 +333,21 @@ q('.action').addEventListener('click', event => {
 });
 
 // Draw the laptop keyboard once; it is decorative and never participates in layout updates.
-const keys = ['1234567890−=', 'QWERTYUIOP[]', 'ASDFGHJKL;', 'ZXCVBNM,./', '⌃ ⌥ ⌘ _ ⌘ ⌥'];
-for (const line of keys) {
-  const row = document.createElement('div');
-  row.className = 'keyrow';
-  for (const key of line.replaceAll(' ', '')) {
-    const keycap = document.createElement('b');
-    keycap.textContent = key === '_' ? '' : key;
-    if (key === '_') keycap.style.flex = '7';
-    row.append(keycap);
+if (!phone) {
+  const keys = ['1234567890−=', 'QWERTYUIOP[]', 'ASDFGHJKL;', 'ZXCVBNM,./', '⌃ ⌥ ⌘ _ ⌘ ⌥'];
+  for (const line of keys) {
+    const row = document.createElement('div');
+    row.className = 'keyrow';
+    for (const key of line.replaceAll(' ', '')) {
+      const keycap = document.createElement('b');
+      keycap.textContent = key === '_' ? '' : key;
+      if (key === '_') keycap.style.flex = '7';
+      row.append(keycap);
+    }
+    q('.keyboard').append(row);
   }
-  q('.keyboard').append(row);
+  q('.keyboard').setAttribute('aria-hidden', 'true');
 }
-q('.keyboard').setAttribute('aria-hidden', 'true');
 
 // Compact project cards replace the old canvas-fragmented text carousel.
 const topicButtons = projects.map((project, index) => {
@@ -548,7 +553,9 @@ function measurePhone() {
   // Reserve the projected keyboard and the entire selector before centering the scene.
   const groupHeight = 640 * end + footerHeight + gap;
   const top = (h - groupHeight) / 2;
-  phoneLayout = {w, h, start, end, endY: top + 255 * end};
+  rig.style.width = (800 * end) + 'px';
+  rig.style.height = (640 * end) + 'px';
+  phoneLayout = {w, h, start, end, top};
   viewer.style.top = (top + 640 * end + gap) + 'px';
   phoneSpan = scrollSpan();
   phoneTop = scrollY + journey.getBoundingClientRect().top;
@@ -564,12 +571,12 @@ function paintPhone() {
   const progress = clamp((scrollY - phoneTop) / phoneSpan);
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
-  const {w, h, start, end, endY} = phoneLayout;
+  const {w, h, start, end, top} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
-  const x = mix(w * .64, w / 2, t);
-  const y = mix(h * .69, endY, t);
-  rig.style.transform = 'translate3d(' + (x - 400) + 'px,' + (y - 255) + 'px,0) scale(' + mix(start, end, t) + ')';
-  laptop.style.transform = 'rotateZ(' + mix(-3, 0, t) + 'deg) rotateY(' + mix(-20, 0, t) + 'deg)';
+  const scale = mix(start / end, 1, t);
+  const x = mix(w * .64, w / 2, t) - 400 * end * scale;
+  const y = mix(h * .69 - 255 * start, top, t);
+  rig.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
   const fade = ease(clamp(progress / .32));
   intro.style.opacity = stripe.style.opacity = shadow.style.opacity = 1 - fade;
   intro.inert = fade > .75;
@@ -682,7 +689,7 @@ reduced.addEventListener('change', () => {
 window.addEventListener('pageshow', () => {
   if (scrollY > 2) document.documentElement.classList.remove('entering');
 });
-q('.display-hinge').addEventListener('animationend', event => {
+q('.display-hinge')?.addEventListener('animationend', event => {
   if (event.animationName === 'open-display') document.documentElement.classList.remove('entering');
 });
 
