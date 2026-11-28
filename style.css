@@ -1311,3 +1311,11 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 @keyframes portfolio-action-pulse{0%,100%{background:#101010;color:#fff}50%{background:#ff360d;color:#101010}}
 .phone-preview .intro .action{animation:portfolio-action-pulse 2.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.phone-preview .intro .action{animation:none}}
+
+/* Physical Enter key: raised cap, recessed edge and tactile press. */
+.viewer #launch,.phone-preview .viewer #launch{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:44px;padding:8px 13px 9px;border:1px solid #55565a;border-bottom:4px solid #09090a;border-radius:8px;background:linear-gradient(155deg,#45464a,#292a2d);color:#fff;box-shadow:0 3px 0 #080809,inset 0 1px 0 #66676a;text-align:left;transform:none;transition:transform .12s,box-shadow .12s,background .12s}
+.viewer #launch::before{content:"Enter";font-size:14px;font-weight:700;line-height:1}
+.viewer #launch .launch-caption{font-size:10px;font-weight:500;line-height:1.2;color:#dedee0}
+.viewer #launch:hover,.phone-preview .viewer #launch:hover{background:#494a4e;color:#fff;transform:none}
+.viewer #launch:active,.phone-preview .viewer #launch:active{transform:translateY(3px);box-shadow:0 0 0 #080809,inset 0 1px 0 #66676a}
+.viewer #launch[hidden]{display:none}
