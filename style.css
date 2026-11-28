@@ -1365,3 +1365,8 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 .phone-preview .key-cluster #launch::before{font-size:15px;font-weight:600}
 .phone-preview .key-cluster #launch .launch-caption{font-size:10px;font-weight:500}
 .phone-preview .key-cluster{max-width:none;flex-shrink:0}
+
+/* Tight, evenly spaced keyboard cluster. */
+.phone-preview .telegram-key{width:63px;height:39px;left:2px;top:0;border-radius:8px}
+.phone-preview .key-cluster #launch{clip-path:path("M 78 0 H 138 Q 148 0 148 10 V 80 Q 148 90 138 90 H 10 Q 0 90 0 80 V 52 Q 0 42 10 42 H 60 Q 69 42 69 33 V 10 Q 69 0 78 0 Z") !important}
+.phone-preview .key-cluster #launch::after{clip-path:path("M 81 5 H 135 Q 142 5 142 13 V 75 Q 142 82 135 82 H 13 Q 6 82 6 75 V 55 Q 6 48 13 48 H 64 Q 75 48 75 36 V 13 Q 75 5 81 5 Z") !important}
