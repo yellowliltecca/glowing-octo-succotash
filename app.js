@@ -160,7 +160,7 @@ if (phone) {
   q('.project-count').setAttribute('aria-live', 'polite');
   phoneCue = document.createElement('div');
   phoneCue.className = 'phone-start-note';
-  phoneCue.textContent = '08 ПРОЕКТОВ · ПРОКРУТИТЕ ВНИЗ';
+  phoneCue.textContent = '08 ПРОЕКТОВ · ОДИН СВАЙП ВВЕРХ';
   stage.append(phoneCue);
   const dots = document.createElement('div');
   dots.className = 'phone-dots';
@@ -750,6 +750,40 @@ else window.setTimeout(prefetchProjectPages, 1500);
 updateProjectControls(0);
 if (phone) {
   measurePhone();
+  // One deliberate vertical swipe completes the entire tablet entrance.
+  // Leave horizontal gallery gestures and subsequent page scrolling native.
+  let entranceTouch = null;
+  let entranceAnimating = false;
+  let entranceTimer = 0;
+  stage.addEventListener('touchstart', event => {
+    entranceTouch = null;
+    if (event.touches.length !== 1 || event.target.closest('.viewer, a, button')) return;
+    if (entranceAnimating || scrollY < phoneTop - 4 || scrollY > phoneTop + phoneSpan * .12) return;
+    const touch = event.touches[0];
+    entranceTouch = {x: touch.clientX, y: touch.clientY, triggered: false};
+  }, {passive: true});
+  stage.addEventListener('touchmove', event => {
+    if (!entranceTouch || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - entranceTouch.x;
+    const dy = entranceTouch.y - touch.clientY;
+    if (!entranceTouch.triggered && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+      entranceTouch = null;
+      return;
+    }
+    if (entranceTouch.triggered || (dy > 12 && dy > Math.abs(dx) * 1.2)) {
+      if (event.cancelable) event.preventDefault();
+      if (!entranceTouch.triggered) {
+        entranceTouch.triggered = true;
+        entranceAnimating = true;
+        window.scrollTo({top: phoneTop + phoneSpan * .8, behavior: reduced.matches ? 'instant' : 'smooth'});
+        clearTimeout(entranceTimer);
+        entranceTimer = setTimeout(() => { entranceAnimating = false; }, 1200);
+      }
+    }
+  }, {passive: false});
+  stage.addEventListener('touchend', () => { entranceTouch = null; }, {passive: true});
+  stage.addEventListener('touchcancel', () => { entranceTouch = null; }, {passive: true});
   const observer = new ResizeObserver(measurePhone);
   observer.observe(intro);
   observer.observe(stage);
