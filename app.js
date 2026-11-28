@@ -755,7 +755,28 @@ if (phone) {
   // Leave horizontal gallery gestures and subsequent page scrolling native.
   let entranceTouch = null;
   let entranceAnimating = false;
-  let entranceTimer = 0;
+  function animatePhoneEntrance() {
+    if (entranceAnimating) return;
+    entranceAnimating = true;
+    const start = scrollY;
+    const target = phoneTop + phoneSpan * .8;
+    const duration = reduced.matches ? 0 : 2800;
+    const started = performance.now();
+    const frame = now => {
+      const p = duration ? Math.min(1, (now - started) / duration) : 1;
+      const eased = p * p * (3 - 2 * p);
+      window.scrollTo({top: start + (target - start) * eased, behavior: 'instant'});
+      if (p < 1) requestAnimationFrame(frame);
+      else entranceAnimating = false;
+    };
+    requestAnimationFrame(frame);
+  }
+  q('.action').addEventListener('click', event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    showProject(0);
+    animatePhoneEntrance();
+  }, true);
   stage.addEventListener('touchstart', event => {
     entranceTouch = null;
     if (event.touches.length !== 1 || event.target.closest('.viewer, a, button')) return;
@@ -776,19 +797,7 @@ if (phone) {
       if (event.cancelable) event.preventDefault();
       if (!entranceTouch.triggered) {
         entranceTouch.triggered = true;
-        entranceAnimating = true;
-        const start = scrollY;
-        const target = phoneTop + phoneSpan * .8;
-        const duration = reduced.matches ? 0 : 1800;
-        const started = performance.now();
-        const animateEntrance = now => {
-          const p = duration ? Math.min(1, (now - started) / duration) : 1;
-          const eased = p * p * (3 - 2 * p);
-          window.scrollTo({top: start + (target - start) * eased, behavior: 'instant'});
-          if (p < 1) requestAnimationFrame(animateEntrance);
-          else entranceAnimating = false;
-        };
-        requestAnimationFrame(animateEntrance);
+        animatePhoneEntrance();
       }
     }
   }, {passive: false});
