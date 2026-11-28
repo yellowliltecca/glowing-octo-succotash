@@ -234,11 +234,7 @@ function updateProjectControls(index) {
     phoneDots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
   }
   launch.href = projects[index].url;
-  const launchCaption = document.createElement('span');
-  launchCaption.className = 'launch-caption';
-  launchCaption.textContent = 'Открыть ' + projects[index].name;
-  launch.replaceChildren(launchCaption);
-  launch.setAttribute('aria-label', launchCaption.textContent);
+  launch.textContent = 'Открыть ' + projects[index].name;
 }
 
 function showProject(index) {
