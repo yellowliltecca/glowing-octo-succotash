@@ -37,6 +37,17 @@ jobs:
               const visible = await page.locator('.viewer').evaluate(e=>getComputedStyle(e).visibility==='visible' && !e.inert);
               console.log(JSON.stringify({name,overflow,cards,visible,errors}));
               if(overflow || cards!==8 || !visible || errors.length) failures++;
+              if (name !== 'desktop') {
+                for (const index of [1,7,0]) {
+                  const dot = page.locator('.phone-dots button').nth(index);
+                  await dot.click();
+                  await page.waitForTimeout(300);
+                  if ((await dot.getAttribute('aria-pressed')) !== 'true') throw new Error('Carousel selection failed: '+index);
+                  const imageOK = await page.locator('.phone-poster').evaluate(img => img.decode().then(()=>img.naturalWidth>0).catch(()=>false));
+                  if (!imageOK) throw new Error('Project image failed: '+index);
+                }
+                if (errors.length) throw new Error(errors.join('; '));
+              }
             } catch(e) {console.error(name,e);failures++} finally {await browser.close()}
           }
           process.exitCode = failures ? 1 : 0;
@@ -46,6 +57,22 @@ jobs:
         run: |
           mkdir -p audit
           npx lighthouse http://localhost:8080/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=audit/lighthouse.json --quiet
+      - name: Publish Lighthouse scores
+        if: always()
+        run: |
+          node <<'JS'
+          const fs = require('fs');
+          if (!fs.existsSync('audit/lighthouse.json')) process.exit(1);
+          const r = JSON.parse(fs.readFileSync('audit/lighthouse.json'));
+          const lines = ['## Lighthouse — mobile', '', '| Category | Score |', '|---|---:|'];
+          for (const [k,v] of Object.entries(r.categories)) lines.push('| '+k+' | '+Math.round(v.score*100)+'/100 |');
+          lines.push('', '| Metric | Value |', '|---|---:|');
+          for (const k of ['first-contentful-paint','largest-contentful-paint','total-blocking-time','speed-index','cumulative-layout-shift']) {
+            lines.push('| '+k+' | '+r.audits[k].displayValue+' |');
+          }
+          console.log(lines.join('\n'));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,lines.join('\n')+'\n');
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
