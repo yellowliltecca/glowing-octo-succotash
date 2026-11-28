@@ -1376,7 +1376,9 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 }
 
 /* Mobile entrance: separate headline lines and keep the swipe cue below the device. */
-.phone-preview .stage{background:var(--paper)}
+.phone-preview .stage{background:var(--paper);overflow:hidden}
+.phone-preview .wall{inset:0;border-radius:0}
+.phone-preview .wall::before,.phone-preview .wall::after{border-radius:0}
 .phone-preview .wall::before{will-change:opacity}
 .phone-preview .phone-start-note{bottom:max(10px,env(safe-area-inset-bottom));padding:3px 0;background:transparent}
 .phone-preview .scroll-note{display:none}
