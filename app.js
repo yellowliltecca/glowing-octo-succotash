@@ -153,6 +153,8 @@ if (phone) {
   poster = new Image();
   poster.className = 'phone-poster';
   poster.alt = projects[0].name;
+  poster.fetchPriority = 'high';
+  poster.decoding = 'async';
   poster.src = projects[0].image;
   rig.replaceChildren(poster);
   activeFrame = null;
@@ -160,7 +162,7 @@ if (phone) {
   q('.project-count').setAttribute('aria-live', 'polite');
   phoneCue = document.createElement('div');
   phoneCue.className = 'phone-start-note';
-  phoneCue.textContent = '08 ПРОЕКТОВ · ОДИН СВАЙП ВВЕРХ';
+  phoneCue.textContent = '08 ПРОЕКТОВ · СВАЙП ВВЕРХ';
   stage.append(phoneCue);
   const dots = document.createElement('div');
   dots.className = 'phone-dots';
@@ -245,6 +247,7 @@ function showProject(index) {
   selected = index;
   const project = projects[index];
   if (phone) {
+    poster.fetchPriority = 'auto';
     poster.src = project.image;
     poster.alt = project.name;
     return;
@@ -340,13 +343,15 @@ projects.forEach((project, index) => {
   const button = document.createElement('button');
   button.className = 'work-poster';
   button.type = 'button';
-  button.setAttribute('aria-label', 'Показать проект ' + project.name + (phone ? ' на экране iPad' : ' на экране ноутбука'));
+  button.setAttribute('aria-label', 'Показать проект ' + project.name + ': ' + project.topic + (phone ? ' на экране iPad' : ' на экране ноутбука'));
   button.addEventListener('click', () => moveTo(index));
 
   const cover = document.createElement('img');
   cover.src = project.image;
   cover.alt = project.name;
   cover.loading = 'lazy';
+  cover.decoding = 'async';
+  cover.fetchPriority = 'low';
 
   const caption = document.createElement('span');
   caption.textContent = project.topic;
@@ -389,7 +394,9 @@ const topicButtons = projects.map((project, index) => {
   const image = document.createElement('img');
   image.src = project.image;
   image.alt = '';
-  image.loading = 'eager';
+  image.loading = index === 0 ? 'eager' : 'lazy';
+  image.decoding = 'async';
+  image.fetchPriority = 'low';
   thumb.append(image);
 
   const copy = document.createElement('span');
@@ -568,6 +575,11 @@ let phoneSpan = 1;
 let phoneTop = 0;
 let phoneLayout;
 let previousPhoneProgress = -1;
+let lastPhoneZoom = -1;
+let lastPhoneFade = -1;
+let lastPhoneReveal = -1;
+const header = q('header');
+const stageContact = q('.stage-contact');
 
 function measurePhone() {
   const w = stage.clientWidth;
@@ -586,10 +598,11 @@ function measurePhone() {
   const startY = wide ? Math.max(edge, (h - startHeight) * .52) :
     Math.max(introBottom + 6, introBottom + (clearance - startHeight) / 2);
   const top = Math.max(edge, (h - height - footerHeight - gap) / 2);
-  rig.style.width = width + 'px';
-  rig.style.height = height + 'px';
+  if (rig.style.width !== width + 'px') rig.style.width = width + 'px';
+  if (rig.style.height !== height + 'px') rig.style.height = height + 'px';
   phoneLayout = {w, width, startY, startX: wide ? w * .73 : w / 2, initialScale: startWidth / width, top};
-  viewer.style.top = (top + height + gap) + 'px';
+  const viewerTop = (top + height + gap) + 'px';
+  if (viewer.style.top !== viewerTop) viewer.style.top = viewerTop;
   phoneSpan = scrollSpan();
   phoneTop = scrollY + journey.getBoundingClientRect().top;
   const first = topicButtons[0];
@@ -602,6 +615,7 @@ function measurePhone() {
     topicWindow.scrollLeft = selected * phonePitch;
   }
   previousPhoneProgress = -1;
+  lastPhoneZoom = -1;
   requestPaint();
 }
 
@@ -611,20 +625,31 @@ function paintPhone() {
   previousPhoneProgress = progress;
   const {w, width, startX, startY, initialScale, top} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
-  stage.style.setProperty('--zoom-dark', t.toFixed(3));
-  document.documentElement.style.setProperty('--zoom-dark', t.toFixed(3));
-  const scale = mix(initialScale, 1, t);
-  const x = mix(startX, w / 2, t) - width * scale / 2;
-  const y = mix(startY, top, t);
-  rig.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+  if (t !== lastPhoneZoom) {
+    lastPhoneZoom = t;
+    // Keep scroll-linked custom properties local to the visible stage and header.
+    const shade = t.toFixed(3);
+    stage.style.setProperty('--zoom-dark', shade);
+    header.style.setProperty('--zoom-dark', shade);
+    const scale = mix(initialScale, 1, t);
+    const x = mix(startX, w / 2, t) - width * scale / 2;
+    const y = mix(startY, top, t);
+    rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
+  }
   const fade = ease(clamp(progress / .32));
-  intro.style.opacity = stripe.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
-  intro.inert = fade > .75;
+  if (fade !== lastPhoneFade) {
+    lastPhoneFade = fade;
+    intro.style.opacity = stripe.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
+    if (intro.inert !== (fade > .75)) intro.inert = fade > .75;
+  }
   const reveal = ease(clamp((progress - .55) / .15));
-  viewer.style.opacity = reveal;
-  viewer.style.visibility = reveal ? 'visible' : 'hidden';
-  viewer.inert = reveal < .85;
-  document.querySelector('.stage-contact')?.classList.toggle('is-visible', reveal >= .85);
+  if (reveal !== lastPhoneReveal) {
+    lastPhoneReveal = reveal;
+    viewer.style.opacity = reveal;
+    viewer.style.visibility = reveal ? 'visible' : 'hidden';
+    if (viewer.inert !== (reveal < .85)) viewer.inert = reveal < .85;
+    stageContact?.classList.toggle('is-visible', reveal >= .85);
+  }
 }
 
 function paint() {
