@@ -1319,3 +1319,13 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 .viewer #launch:hover,.phone-preview .viewer #launch:hover{background:#494a4e;color:#fff;transform:none}
 .viewer #launch:active,.phone-preview .viewer #launch:active{transform:translateY(3px);box-shadow:0 0 0 #080809,inset 0 1px 0 #66676a}
 .viewer #launch[hidden]{display:none}
+
+/* ISO Enter key, drawn with CSS rather than a photograph. */
+.viewer #launch,.phone-preview .viewer #launch{position:relative;isolation:isolate;box-sizing:border-box;width:112px;height:92px;min-height:92px;max-width:57%;padding:0 9px 10px;justify-content:flex-end;align-items:flex-start;gap:3px;border:0;border-radius:0;background:linear-gradient(145deg,#55565a 0%,#242528 35%,#080809 100%);box-shadow:none;clip-path:polygon(36% 0,96% 0,100% 5%,100% 95%,96% 100%,4% 100%,0 95%,0 54%,4% 49%,32% 49%,36% 44%);filter:none}
+.viewer #launch::after{content:"";position:absolute;inset:5px 6px 8px;z-index:-1;background:linear-gradient(150deg,#292a2c,#111112 85%);clip-path:polygon(37% 0,97% 0,100% 4%,100% 96%,97% 100%,3% 100%,0 96%,0 54%,4% 49%,33% 49%,37% 44%);pointer-events:none}
+.viewer #launch::before{content:"Enter  ↵";font:600 14px/1.1 Arial,sans-serif;white-space:nowrap}
+.viewer #launch .launch-caption{font-size:9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer #launch:hover,.phone-preview .viewer #launch:hover{background:linear-gradient(145deg,#68696b,#292a2d 40%,#080809)}
+.viewer #launch:active,.phone-preview .viewer #launch:active{transform:translateY(3px) scale(.97);box-shadow:none}
+.viewer #launch[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.viewer #launch{transition:none}}
