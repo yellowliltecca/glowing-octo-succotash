@@ -1335,3 +1335,19 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 .viewer #launch::after{background:linear-gradient(150deg,#ff572b,#ff360d 85%)}
 .viewer #launch .launch-caption{color:#101010}
 .viewer #launch:hover,.phone-preview .viewer #launch:hover{background:linear-gradient(145deg,#ff936c,#e63812 40%,#a32108);color:#101010}
+
+.key-cluster{position:relative;display:flex;flex:none;justify-content:flex-end;max-width:65%}
+.telegram-key{display:none}
+.key-cluster #launch{max-width:100%}
+.phone-preview .stage-contact{display:none!important}
+.phone-preview .key-cluster{width:148px;max-width:58%;height:90px}
+.phone-preview .key-cluster #launch{width:100%;height:90px;min-height:90px;max-width:100%;padding:0 10px 11px;gap:3px;background:linear-gradient(145deg,#ff9a68,#e33c13 45%,#9e2107);clip-path:polygon(47% 0,96% 0,100% 6%,100% 94%,96% 100%,4% 100%,0 94%,0 53%,4% 47%,43% 47%,47% 41%)}
+.phone-preview .key-cluster #launch::after{inset:4px 5px 7px;background:linear-gradient(160deg,#ff693c,#ff360d 75%);clip-path:polygon(47% 0,96% 0,100% 6%,100% 94%,96% 100%,4% 100%,0 94%,0 53%,4% 47%,43% 47%,47% 41%)}
+.phone-preview .key-cluster #launch::before{font-size:15px}
+.phone-preview .key-cluster #launch .launch-caption{font-size:10px;font-weight:600}
+.phone-preview .telegram-key{position:absolute;top:0;left:0;width:41%;height:40%;min-height:32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:white;background:linear-gradient(155deg,#6bd3fa,#229ed9 45%,#0877a8);border:1px solid #53bce8;border-bottom:4px solid #075b85;border-radius:6px;box-shadow:inset 0 1px 0 #9cdef8,0 2px 0 #063b57;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.phone-preview .telegram-key svg{width:17px;height:17px;flex:none}
+.phone-preview .telegram-key span{font-size:8px;font-weight:700;line-height:1}
+.phone-preview .telegram-key:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #9cdef8}
+.phone-preview .viewer-footer{gap:4px}
+@media(prefers-reduced-motion:reduce){.phone-preview .telegram-key{transition:none}}
