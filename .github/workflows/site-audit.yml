@@ -1,0 +1,53 @@
+name: Site audit
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright lighthouse
+      - run: npx playwright install --with-deps chromium webkit
+      - run: python3 -m http.server 8080 > /tmp/site-server.log 2>&1 &
+      - name: Browser checks
+        run: |
+          mkdir -p audit
+          node --input-type=module <<'JS'
+          import { chromium, webkit, devices } from 'playwright';
+          let failures = 0;
+          for (const [engine, options, name] of [[chromium,{viewport:{width:1440,height:900}},'desktop'],[chromium,devices['Pixel 7'],'android'],[webkit,devices['iPhone 13'],'iphone']]) {
+            const browser = await engine.launch();
+            try {
+              const page = await browser.newPage(options);
+              const errors = [];
+              page.on('pageerror', e => errors.push(e.message));
+              await page.goto('http://localhost:8080/', {waitUntil:'domcontentloaded'});
+              await page.waitForTimeout(1800);
+              await page.screenshot({path:'audit/'+name+'-hero.png'});
+              const overflow = await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+2);
+              await page.locator('.action').click();
+              await page.waitForTimeout(3500);
+              await page.screenshot({path:'audit/'+name+'-gallery.png'});
+              const cards = await page.locator('.topic-track button').count();
+              const visible = await page.locator('.viewer').evaluate(e=>getComputedStyle(e).visibility==='visible' && !e.inert);
+              console.log(JSON.stringify({name,overflow,cards,visible,errors}));
+              if(overflow || cards!==8 || !visible || errors.length) failures++;
+            } catch(e) {console.error(name,e);failures++} finally {await browser.close()}
+          }
+          process.exitCode = failures ? 1 : 0;
+          JS
+      - name: Lighthouse
+        if: always()
+        run: |
+          mkdir -p audit
+          npx lighthouse http://localhost:8080/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=audit/lighthouse.json --quiet
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-audit
+          path: audit/
