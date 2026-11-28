@@ -488,12 +488,12 @@ nav a.home-link{background:transparent;color:var(--marine);box-shadow:none}
 /* Live typography: headings are real selectable HTML text, not flattened images. */
 @font-face{
   font-family:"Portfolio Condensed";
-  src:url("fonts/RobotoCondensed-Bold.ttf") format("truetype");
+  src:url("fonts/RobotoCondensed-Bold.woff2") format("woff2");
   font-style:normal;font-weight:700;font-display:swap;
 }
 @font-face{
   font-family:"Portfolio Condensed";
-  src:url("fonts/RobotoCondensed-BoldItalic.ttf") format("truetype");
+  src:url("fonts/RobotoCondensed-BoldItalic.woff2") format("woff2");
   font-style:italic;font-weight:700;font-display:swap;
 }
 
@@ -627,7 +627,7 @@ nav a.home-link{background:transparent;color:var(--marine);box-shadow:none}
 
 @font-face{
   font-family:"Portfolio Black Condensed";
-  src:url("fonts/NotoSans-CondensedBlack.ttf") format("truetype");
+  src:url("fonts/NotoSans-CondensedBlack.woff2") format("woff2");
   font-style:normal;font-weight:900;font-display:swap;
 }
 @media(min-width:721px){
