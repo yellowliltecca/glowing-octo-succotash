@@ -663,6 +663,9 @@ function paintPhone() {
     const x = mix(startX, w / 2, t) - width * scale / 2;
     const y = mix(startY, top, t);
     rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
+    // Keep the emerging carousel below the moving tablet, not behind its bezel.
+    const offset = Math.max(0, y + width * scale * .75 - (top + width * .75));
+    viewer.style.transform = 'translate3d(-50%,' + offset.toFixed(2) + 'px,0)';
   }
   const fade = ease(clamp(progress / .20));
   if (fade !== lastPhoneFade) {
