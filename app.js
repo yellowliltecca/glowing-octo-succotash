@@ -338,23 +338,50 @@ function moveTo(index, instant = false) {
   }
 }
 
-// The portfolio tiles below the hero also select the live laptop preview.
+// Editorial portfolio cards retain the original interactive preview selection.
+const workLabels = {
+  obverse: ['E-COMMERCE', 'FASHION', 'CONCEPT STORE'],
+  omg: ['САЙТ СТУДИИ', 'ТАТУИРОВКИ', 'АРТ'],
+  'maison-vell': ['LOOKBOOK', 'МОДА', 'КОЛЛЕКЦИЯ'],
+  avtoceh: ['БИЗНЕС', 'АВТОСЕРВИС', 'УСЛУГИ'],
+  vestra: ['FASHION', 'OUTERWEAR', 'ВИТРИНА'],
+  'maison-vera': ['RUNWAY', 'FASHION', 'LOOKBOOK'],
+  nigde: ['FASHION', 'EDITORIAL', 'CONCEPT STORE'],
+  kairn: ['SNOW GEAR', 'OUTDOOR', 'КОЛЛЕКЦИЯ']
+};
 projects.forEach((project, index) => {
   const button = document.createElement('button');
-  button.className = 'work-poster';
+  button.className = 'work-poster editorial-work';
   button.type = 'button';
-  button.setAttribute('aria-label', 'Показать проект ' + project.name + ': ' + project.topic + (phone ? ' на экране iPad' : ' на экране ноутбука'));
+  button.setAttribute('aria-label', 'Смотреть проект ' + project.name + ': ' + project.topic);
   button.addEventListener('click', () => moveTo(index));
 
   const cover = document.createElement('img');
   cover.src = project.image;
-  cover.alt = project.name;
+  cover.alt = 'Предпросмотр проекта ' + project.name;
   cover.loading = 'lazy';
   cover.decoding = 'async';
   cover.fetchPriority = 'low';
 
   const caption = document.createElement('span');
-  caption.textContent = project.topic;
+  caption.className = 'work-caption';
+  const number = document.createElement('span');
+  number.className = 'work-number';
+  number.setAttribute('aria-hidden', 'true');
+  number.textContent = String(index + 1).padStart(2, '0');
+  const copy = document.createElement('span');
+  copy.className = 'work-copy';
+  const title = document.createElement('strong');
+  title.className = 'work-name';
+  title.textContent = project.slug === 'maison-vell' ? 'Коллекция SS27' : project.topic;
+  const tags = document.createElement('span');
+  tags.className = 'work-tags';
+  tags.textContent = (workLabels[project.slug] || [project.type]).join('  /  ');
+  copy.append(title, tags);
+  const cta = document.createElement('span');
+  cta.className = 'work-cta';
+  cta.textContent = 'Смотреть проект';
+  caption.append(number, copy, cta);
   button.append(cover, caption);
   q('#rows').append(button);
 });
