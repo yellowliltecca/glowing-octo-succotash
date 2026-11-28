@@ -5,7 +5,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,37 +19,90 @@ jobs:
           mkdir -p audit
           node --input-type=module <<'JS'
           import { chromium, webkit, devices } from 'playwright';
+          import { appendFileSync } from 'node:fs';
           let failures = 0;
-          for (const [engine, options, name] of [[chromium,{viewport:{width:1440,height:900}},'desktop'],[chromium,devices['Pixel 7'],'android'],[webkit,devices['iPhone 13'],'iphone']]) {
-            const browser = await engine.launch();
+          const cases = [
+            [chromium,{viewport:{width:1280,height:720}},'desktop-720',false],
+            [chromium,{viewport:{width:1440,height:900}},'desktop-900',false],
+            [chromium,{viewport:{width:1920,height:1080}},'desktop-1080',false],
+            [chromium,{viewport:{width:2560,height:1440}},'desktop-1440',false],
+            [webkit,{...devices['iPhone 13'],viewport:{width:320,height:568}},'iphone-small',true],
+            [webkit,devices['iPhone 13'],'iphone',true],
+            [chromium,devices['Pixel 7'],'android',true],
+            [webkit,{...devices['iPhone 13'],viewport:{width:844,height:390}},'iphone-landscape',true],
+            [webkit,{...devices['iPad Pro 11'],viewport:{width:834,height:1194},isMobile:true,hasTouch:true},'ipad-portrait',true],
+            [webkit,{...devices['iPad Pro 11'],viewport:{width:1194,height:834},isMobile:true,hasTouch:true},'ipad-landscape',true],
+            [webkit,{...devices['iPad Pro 11'],viewport:{width:1366,height:1024},isMobile:true,hasTouch:true},'ipad-large',true],
+            [chromium,{viewport:{width:800,height:1280},isMobile:true,hasTouch:true,deviceScaleFactor:1},'android-tablet',true]
+          ];
+          const report = ['## Responsive browser audit','', '| Device | Result | Details |','|---|---|---|'];
+          for (const [engine, options, name, touch] of cases) {
+            let browser;
+            const problems = [];
             try {
+              browser = await engine.launch();
               const page = await browser.newPage(options);
-              const errors = [];
-              page.on('pageerror', e => errors.push(e.message));
+              page.on('pageerror', e => problems.push(e.message));
               await page.goto('http://localhost:8080/', {waitUntil:'domcontentloaded'});
-              await page.waitForTimeout(1800);
-              await page.screenshot({path:'audit/'+name+'-hero.png'});
-              const overflow = await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+2);
-              await page.locator('.action').click();
-              await page.waitForTimeout(3500);
-              await page.screenshot({path:'audit/'+name+'-gallery.png'});
-              const cards = await page.locator('.topic-track button').count();
-              const visible = await page.locator('.viewer').evaluate(e=>getComputedStyle(e).visibility==='visible' && !e.inert);
-              console.log(JSON.stringify({name,overflow,cards,visible,errors}));
-              if(overflow || cards!==8 || !visible || errors.length) failures++;
-              if (name !== 'desktop') {
-                for (const index of [1,7,0]) {
-                  const dot = page.locator('.phone-dots button').nth(index);
-                  await dot.click();
-                  await page.waitForTimeout(300);
-                  if ((await dot.getAttribute('aria-pressed')) !== 'true') throw new Error('Carousel selection failed: '+index);
-                  const imageOK = await page.locator('.phone-poster').evaluate(img => img.decode().then(()=>img.naturalWidth>0).catch(()=>false));
-                  if (!imageOK) throw new Error('Project image failed: '+index);
+              await page.evaluate(()=>document.fonts.ready);
+              await page.waitForTimeout(1700);
+              const mode = await page.evaluate(()=>document.documentElement.classList.contains('phone-preview'));
+              if(mode!==touch) problems.push('Incorrect device mode');
+              const inspect = async (hero) => page.evaluate(hero=>{
+                const stage=document.querySelector('.stage').getBoundingClientRect();
+                const device=document.querySelector('.rig').getBoundingClientRect();
+                const viewer=document.querySelector('.viewer').getBoundingClientRect();
+                const intro=document.querySelector('.intro').getBoundingClientRect();
+                const isTouch=document.documentElement.classList.contains('phone-preview');
+                const bottom=stage.bottom;
+                const tolerance=4;
+                const issues=[];
+                if(document.documentElement.scrollWidth>innerWidth+2) issues.push('Horizontal overflow');
+                if(!hero) {
+                  if(device.left<stage.left-tolerance||device.right>stage.right+tolerance||device.top<stage.top-tolerance||device.bottom>bottom+tolerance) issues.push('Device outside stage');
+                  if(viewer.top<device.bottom-tolerance||viewer.bottom>bottom+tolerance) issues.push('Gallery overlaps or overflows');
+                  if(document.querySelector('.viewer').inert) issues.push('Gallery inactive');
+                } else if(isTouch){
+                  if(device.left<stage.left-tolerance||device.right>stage.right+tolerance||device.bottom>bottom+tolerance||device.top<stage.top-tolerance) issues.push('Hero tablet outside stage');
+                  if(innerHeight>innerWidth&&device.top<intro.bottom-tolerance) issues.push('Headline overlaps tablet');
                 }
-                if (errors.length) throw new Error(errors.join('; '));
+                return issues;
+              },hero);
+              problems.push(...await inspect(true));
+              await page.screenshot({path:'audit/'+name+'-hero.png'});
+              await page.locator('.action').click();
+              await page.waitForTimeout(2600);
+              problems.push(...await inspect(false));
+              await page.screenshot({path:'audit/'+name+'-gallery.png'});
+              if(await page.locator('.topic-track button').count()!==8) problems.push('Missing carousel cards');
+              if(await page.locator('#rows .work-poster').count()!==8) problems.push('Missing portfolio cards');
+              if(touch){
+                for (const index of [1,7,0]){
+                  const dot=page.locator('.phone-dots button').nth(index);
+                  await dot.click();
+                  await page.waitForTimeout(250);
+                  if(await dot.getAttribute('aria-pressed')!=='true') problems.push('Carousel selection '+index);
+                  if(!await page.locator('.phone-poster').evaluate(img=>img.decode().then(()=>img.naturalWidth>0).catch(()=>false))) problems.push('Missing poster '+index);
+                }
+                if(name==='ipad-portrait'||name==='iphone'){
+                  const viewport=page.viewportSize();
+                  await page.setViewportSize({width:viewport.height,height:viewport.width});
+                  await page.waitForTimeout(400);
+                  await page.evaluate(()=>{const j=document.querySelector('.journey'),s=document.querySelector('.stage');scrollTo({top:j.offsetTop+(j.offsetHeight-s.offsetHeight)*.8,behavior:'instant'})});
+                  await page.waitForTimeout(400);
+                  problems.push(...(await inspect(false)).map(x=>'Rotated: '+x));
+                  await page.screenshot({path:'audit/'+name+'-rotated.png'});
+                }
               }
-            } catch(e) {console.error(name,e);failures++} finally {await browser.close()}
+              await page.locator('#projects').scrollIntoViewIfNeeded();
+              await page.screenshot({path:'audit/'+name+'-projects.png'});
+            } catch(e){problems.push(e.message)} finally {if(browser) await browser.close()}
+            const details=problems.join('; ').replaceAll('|','/').replaceAll('\n',' ').slice(0,400)||'Geometry and interaction OK';
+            console.log(JSON.stringify({name,problems}));
+            report.push('| '+name+' | '+(problems.length?'FAIL':'PASS')+' | '+details+' |');
+            if(problems.length) failures++;
           }
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.join('\n')+'\n');
           process.exitCode = failures ? 1 : 0;
           JS
       - name: Lighthouse
