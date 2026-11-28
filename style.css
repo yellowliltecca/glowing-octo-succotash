@@ -1258,3 +1258,7 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 /* Rounded gallery thumbnails and cards */
 .project-choice__thumb,.phone-preview .project-choice__thumb{border-radius:10px;overflow:hidden}
 .project-choice__thumb img,.project-choice__thumb picture{border-radius:inherit}
+
+/* Explicit mobile thumbnail clipping, including Safari compositing. */
+.phone-preview .topic-track .project-choice .project-choice__thumb{border-radius:16px!important;overflow:hidden!important;clip-path:inset(0 round 16px);-webkit-clip-path:inset(0 round 16px)}
+.phone-preview .topic-track .project-choice .project-choice__thumb img{border-radius:16px!important}
