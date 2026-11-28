@@ -313,7 +313,7 @@ projects.forEach((project, index) => {
   const button = document.createElement('button');
   button.className = 'work-poster';
   button.type = 'button';
-  button.setAttribute('aria-label', 'Показать проект ' + project.name + ' на экране ноутбука');
+  button.setAttribute('aria-label', 'Показать проект ' + project.name + (phone ? ' на экране iPad' : ' на экране ноутбука'));
   button.addEventListener('click', () => moveTo(index));
 
   const cover = document.createElement('img');
@@ -548,15 +548,15 @@ function measurePhone() {
   const wide = w > h;
   const footerHeight = viewer.offsetHeight;
   const gap = wide ? 6 : 14;
-  const start = Math.min(w * (wide ? .42 : .60) / 800, h * .28 / 640);
-  const end = Math.min((w - 24) / 800, (h - footerHeight - 3 * gap) * .82 / 640);
-  // Reserve the projected keyboard and the entire selector before centering the scene.
-  const groupHeight = 640 * end + footerHeight + gap;
-  const top = (h - groupHeight) / 2;
-  rig.style.width = (800 * end) + 'px';
-  rig.style.height = (640 * end) + 'px';
-  phoneLayout = {w, h, start, end, top};
-  viewer.style.top = (top + 640 * end + gap) + 'px';
+  const aspect = 4 / 3;
+  const width = Math.min(w - 24, (h - footerHeight - 3 * gap) * .82 * aspect);
+  const height = width / aspect;
+  const startWidth = Math.min(w * (wide ? .42 : .60), h * .28 * aspect, width);
+  const top = (h - height - footerHeight - gap) / 2;
+  rig.style.width = width + 'px';
+  rig.style.height = height + 'px';
+  phoneLayout = {w, h, width, height, initialScale: startWidth / width, top};
+  viewer.style.top = (top + height + gap) + 'px';
   phoneSpan = scrollSpan();
   phoneTop = scrollY + journey.getBoundingClientRect().top;
   const first = topicButtons[0];
@@ -571,11 +571,11 @@ function paintPhone() {
   const progress = clamp((scrollY - phoneTop) / phoneSpan);
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
-  const {w, h, start, end, top} = phoneLayout;
+  const {w, h, width, height, initialScale, top} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
-  const scale = mix(start / end, 1, t);
-  const x = mix(w * .64, w / 2, t) - 400 * end * scale;
-  const y = mix(h * .69 - 255 * start, top, t);
+  const scale = mix(initialScale, 1, t);
+  const x = mix(w * .64, w / 2, t) - width * scale / 2;
+  const y = mix(h * .69 - height * initialScale / 2, top, t);
   rig.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
   const fade = ease(clamp(progress / .32));
   intro.style.opacity = stripe.style.opacity = shadow.style.opacity = 1 - fade;
