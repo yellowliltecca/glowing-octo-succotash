@@ -611,6 +611,8 @@ function paintPhone() {
   previousPhoneProgress = progress;
   const {w, width, startX, startY, initialScale, top} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
+  stage.style.setProperty('--zoom-dark', t.toFixed(3));
+  document.documentElement.style.setProperty('--zoom-dark', t.toFixed(3));
   const scale = mix(initialScale, 1, t);
   const x = mix(startX, w / 2, t) - width * scale / 2;
   const y = mix(startY, top, t);
