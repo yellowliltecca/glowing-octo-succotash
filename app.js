@@ -139,7 +139,7 @@ const launch = q('#launch');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 let activeFrame = q('.glass iframe');
-const phone = matchMedia('(max-width:720px), (pointer:coarse) and (max-width:1000px)').matches;
+const phone = matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1440px)').matches;
 if (phone) {
   for (const project of projects) project.image = 'art/phone/' + project.slug + '.webp?v=fit2';
 }
@@ -222,6 +222,10 @@ if (!phone && 'ResizeObserver' in window) {
 const clamp = value => Math.max(0, Math.min(1, value));
 const ease = value => value * value * (3 - 2 * value);
 const mix = (from, to, amount) => from + (to - from) * amount;
+// The same contain-fit calculation is used by both device compositions.
+function fitDevice(availableWidth, availableHeight, naturalWidth, naturalHeight) {
+  return Math.max(.001, Math.min(Math.max(1, availableWidth) / naturalWidth, Math.max(1, availableHeight) / naturalHeight));
+}
 const scrollSpan = () => Math.max(1, journey.offsetHeight - stage.offsetHeight);
 const currentProgress = () => clamp((scrollY - journey.offsetTop) / scrollSpan());
 
@@ -613,19 +617,20 @@ function measurePhone() {
   const h = stage.clientHeight;
   const wide = w > h;
   const footerHeight = viewer.offsetHeight;
-  const gap = wide ? 6 : 14;
+  const edge = Math.max(10, Math.min(32, w * .03));
+  const gap = Math.max(8, Math.min(20, h * .017));
   const aspect = 4 / 3;
-  const edge = wide ? 8 : 12;
-  const galleryTop = wide ? 8 : 64;
-  const width = Math.max(1, Math.min(w - 2 * edge, Math.max(1, h - footerHeight - gap - galleryTop - edge) * aspect));
+  const galleryTop = h < 450 ? 48 : 64;
+  const availableHeight = h - footerHeight - gap - galleryTop - edge;
+  const width = 4 * fitDevice(w - 2 * edge, availableHeight, 4, 3);
   const height = width / aspect;
   const introBottom = intro.offsetTop + intro.offsetHeight;
   const clearance = Math.max(1, h - introBottom - (wide ? 20 : 54));
-  const startWidth = Math.max(1, Math.min(w * (wide ? .43 : .86), (wide ? h * .62 : clearance) * aspect, width));
+  const startWidth = 4 * fitDevice(Math.min(w * (wide ? .43 : .86), width), wide ? h * .62 : Math.max(1, clearance - 10), 4, 3);
   const startHeight = startWidth / aspect;
   const startY = wide ? Math.max(edge, (h - startHeight) * .52) :
     introBottom + 10 + Math.max(0, (clearance - startHeight - 10) / 2);
-  const top = wide ? Math.max(edge, (h - height - footerHeight - gap) / 2) : Math.max(galleryTop, (h - height - footerHeight - gap) * .40);
+  const top = galleryTop + Math.max(0, availableHeight - height) / 2;
   if (rig.style.width !== width + 'px') rig.style.width = width + 'px';
   if (rig.style.height !== height + 'px') rig.style.height = height + 'px';
   phoneLayout = {w, width, startY, startX: wide ? w * .73 : w / 2, initialScale: startWidth / width, top};
@@ -665,7 +670,8 @@ function paintPhone() {
     rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
     // Keep the emerging carousel below the moving tablet, not behind its bezel.
     const offset = Math.max(0, y + width * scale * .75 - (top + width * .75));
-    viewer.style.transform = 'translate3d(-50%,' + offset.toFixed(2) + 'px,0)';
+    const maxOffset = Math.max(0, stage.clientHeight - (top + width * .75) - viewer.offsetHeight - 14);
+    viewer.style.transform = 'translate3d(-50%,' + Math.min(offset,maxOffset).toFixed(2) + 'px,0)';
   }
   const fade = ease(clamp(progress / .20));
   if (fade !== lastPhoneFade) {
@@ -684,6 +690,7 @@ function paintPhone() {
   }
 }
 
+let desktopGeometry = null;
 function paint() {
   pendingPaint = false;
   if (phone) return paintPhone();
@@ -697,20 +704,20 @@ function paint() {
   const cameraProgress = Math.min(progress, .58);
   const t = reduced.matches ? Number(progress >= .32) : ease(clamp(cameraProgress / .50));
   const introOpacity = 1 - ease(clamp(progress / .30));
-  // On phones, begin with a clearly smaller laptop low/right, then bring it
-  // forward and upward into a centered, near-full-width composition.
-  const startScale = compactLandscape
-    ? Math.min(width * .46 / 800, height * .20 / 510)
-    : mobile
-      ? Math.min(width * .58 / 800, height * .25 / 510)
-      : Math.min(width * .66 / 800, height * .60 / 510);
-  const endScale = compactLandscape
-    ? Math.min(width * .74 / 800, height * .36 / 510)
-    : mobile
-      ? Math.min(width * .94 / 800, height * .50 / 510)
-      : Math.min(width * .95 / 800, height * .62 / 510);
-  const centerX = mix(width * (compactLandscape ? .70 : mobile ? .66 : .705), width * .5, t);
-  const centerY = mix(height * (compactLandscape ? .68 : mobile ? .70 : .415), height * (compactLandscape ? .35 : mobile ? .38 : .38), t);
+  // Fit the complete laptop and its controls inside the same viewport budget.
+  if (!desktopGeometry || desktopGeometry.width !== width || desktopGeometry.height !== height) {
+    const edge = Math.max(12, Math.min(40, width * .025));
+    const gap = Math.max(8, Math.min(16, height * .018));
+    const top = Math.max(12, height * .035);
+    const availableHeight = height - top - viewer.offsetHeight - gap - edge;
+    const endScale = fitDevice(width - edge * 2, availableHeight, 875, 620);
+    const startScale = fitDevice(width * .60, height * .60, 875, 620);
+    const endY = top + Math.max(0, availableHeight - 620 * endScale) / 2 + 255 * endScale;
+    desktopGeometry = {width,height,startScale,endScale,endY};
+  }
+  const {startScale,endScale,endY} = desktopGeometry;
+  const centerX = mix(width * .705, width * .5, t);
+  const centerY = mix(height * .415, endY, t);
 
   rig.style.left = centerX + 'px';
   rig.style.top = centerY + 'px';
@@ -738,7 +745,7 @@ function paint() {
       const baseBottom = base.getBoundingClientRect().bottom - stageTop;
       viewer.style.width = width * .96 + 'px';
       const compactLandscape = width <= 900 && height <= 520 && width > height;
-      const selectorGap = compactLandscape ? 5 : Math.min(12, height * .012);
+      const selectorGap = Math.max(8, Math.min(16, height * .018));
       viewer.style.top = (baseBottom + selectorGap) + 'px';
       viewerLayoutReady = true;
       lastLayoutWidth = width;
@@ -776,6 +783,7 @@ window.addEventListener('resize', () => {
   fitProjectFrame(activeFrame);
   if (pendingFrame) fitProjectFrame(pendingFrame);
   viewerLayoutReady = false;
+  desktopGeometry = null;
   lastCarouselPosition = -1;
   requestPaint();
 });
