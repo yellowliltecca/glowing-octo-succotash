@@ -633,7 +633,7 @@ function measurePhone() {
   const top = galleryTop + Math.max(0, availableHeight - height) / 2;
   if (rig.style.width !== width + 'px') rig.style.width = width + 'px';
   if (rig.style.height !== height + 'px') rig.style.height = height + 'px';
-  phoneLayout = {w, width, startY, startX: wide ? w * .73 : w / 2, initialScale: startWidth / width, top};
+  phoneLayout = {w, width, startY, startX: wide ? w * .73 : w / 2, initialScale: startWidth / width, top, maxOffset: Math.max(0, h - top - height - footerHeight - gap - edge)};
   const viewerTop = (top + height + gap) + 'px';
   if (viewer.style.top !== viewerTop) viewer.style.top = viewerTop;
   phoneSpan = scrollSpan();
@@ -656,7 +656,7 @@ function paintPhone() {
   const progress = clamp((scrollY - phoneTop) / phoneSpan);
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
-  const {w, width, startX, startY, initialScale, top} = phoneLayout;
+  const {w, width, startX, startY, initialScale, top, maxOffset} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
   if (t !== lastPhoneZoom) {
     lastPhoneZoom = t;
@@ -670,7 +670,6 @@ function paintPhone() {
     rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
     // Keep the emerging carousel below the moving tablet, not behind its bezel.
     const offset = Math.max(0, y + width * scale * .75 - (top + width * .75));
-    const maxOffset = Math.max(0, stage.clientHeight - (top + width * .75) - viewer.offsetHeight - 14);
     viewer.style.transform = 'translate3d(-50%,' + Math.min(offset,maxOffset).toFixed(2) + 'px,0)';
   }
   const fade = ease(clamp(progress / .20));
