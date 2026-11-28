@@ -593,7 +593,7 @@ function measurePhone() {
   phoneSpan = scrollSpan();
   phoneTop = scrollY + journey.getBoundingClientRect().top;
   const first = topicButtons[0];
-  const pitch = topicButtons[1].offsetLeft - first.offsetLeft;
+  const pitch = topicButtons[1] ? topicButtons[1].offsetLeft - first.offsetLeft : first.offsetWidth;
   const padding = Math.max(0, (topicWindow.clientWidth - first.offsetWidth) / 2) + 'px';
   const geometryChanged = Math.abs(phonePitch - pitch) > .5 || track.style.paddingInline !== padding;
   phonePitch = Math.max(1, pitch);
@@ -745,8 +745,7 @@ function prefetchProjectPages() {
     document.head.append(link);
   });
 }
-if ('requestIdleCallback' in window) requestIdleCallback(prefetchProjectPages, {timeout: 2200});
-else window.setTimeout(prefetchProjectPages, 1500);
+// Avoid speculative requests to external project sites.
 
 updateProjectControls(0);
 if (phone) {
@@ -755,14 +754,20 @@ if (phone) {
   // Leave horizontal gallery gestures and subsequent page scrolling native.
   let entranceTouch = null;
   let entranceAnimating = false;
+  let entranceGeneration = 0;
+  const cancelEntrance = () => { entranceGeneration++; entranceAnimating = false; };
+  document.querySelectorAll('header a, .mobile-menu summary').forEach(el => el.addEventListener('click', cancelEntrance));
+  window.addEventListener('wheel', cancelEntrance, {passive:true});
   function animatePhoneEntrance() {
     if (entranceAnimating) return;
     entranceAnimating = true;
+    const generation = ++entranceGeneration;
     const start = scrollY;
     const target = phoneTop + phoneSpan * .8;
     const duration = reduced.matches ? 0 : 2800;
     const started = performance.now();
     const frame = now => {
+      if (generation !== entranceGeneration) return;
       const p = duration ? Math.min(1, (now - started) / duration) : 1;
       const eased = p * p * (3 - 2 * p);
       window.scrollTo({top: start + (target - start) * eased, behavior: 'instant'});
@@ -779,6 +784,7 @@ if (phone) {
   }, true);
   stage.addEventListener('touchstart', event => {
     entranceTouch = null;
+    if (entranceAnimating) cancelEntrance();
     if (event.touches.length !== 1 || event.target.closest('.viewer, a, button')) return;
     if (entranceAnimating || scrollY < phoneTop - 4 || scrollY > phoneTop + phoneSpan * .12) return;
     const touch = event.touches[0];
@@ -803,10 +809,20 @@ if (phone) {
   }, {passive: false});
   stage.addEventListener('touchend', () => { entranceTouch = null; }, {passive: true});
   stage.addEventListener('touchcancel', () => { entranceTouch = null; }, {passive: true});
-  const observer = new ResizeObserver(measurePhone);
-  observer.observe(intro);
-  observer.observe(stage);
-  observer.observe(viewer);
+  let measurePending = false;
+  const scheduleMeasure = () => {
+    if (measurePending) return;
+    measurePending = true;
+    requestAnimationFrame(() => { measurePending = false; measurePhone(); });
+  };
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(scheduleMeasure);
+    observer.observe(intro);
+    observer.observe(stage);
+    observer.observe(viewer);
+  }
+  window.addEventListener('resize', scheduleMeasure, {passive:true});
+  document.fonts?.ready.then(scheduleMeasure);
   const settlePhoneSelection = () => {
     window.clearTimeout(phoneSelectionTimer);
     showProject(Math.round(topicWindow.scrollLeft / phonePitch));
