@@ -1237,3 +1237,20 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 }
 @media(max-height:650px){.editorial-index{display:none}}
 @media(orientation:landscape) and (max-height:520px){.phone-preview .intro{top:20%;left:5%;width:43%}.phone-preview .intro h1.poster-title{font-size:clamp(30px,min(7.5vw,12svh),54px)}.editorial-kicker{margin-bottom:5px}}
+
+/* Scroll-linked cinema backdrop, isolated from the tablet and project artwork. */
+.phone-preview{--zoom-dark:0}
+.phone-preview .stage{background:rgb(calc(245 - 229 * var(--zoom-dark)) calc(244 - 228 * var(--zoom-dark)) calc(240 - 224 * var(--zoom-dark)))}
+.phone-preview .wall{background:transparent}
+.phone-preview .wall::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#28282a,#101010 75%);opacity:var(--zoom-dark);pointer-events:none}
+.phone-preview .wall::after{opacity:calc(1 - var(--zoom-dark))}
+.phone-preview header{background:rgb(calc(245 - 229 * var(--zoom-dark)) calc(244 - 228 * var(--zoom-dark)) calc(240 - 224 * var(--zoom-dark)));border-bottom-color:rgba(128,128,128,.25)}
+.phone-preview header .wordmark,.phone-preview header nav a,.phone-preview header nav a:last-child{color:rgb(calc(16 + 229 * var(--zoom-dark)) calc(16 + 229 * var(--zoom-dark)) calc(16 + 229 * var(--zoom-dark)))}
+.phone-preview .swipe-label,.phone-preview .project-count{color:#f5f4f0}
+.phone-preview .viewer #launch{background:#ff360d;color:#101010}
+.phone-preview .topic-track button.project-choice{background:#222224;border-color:#49494c}
+.phone-preview .project-choice__copy strong{color:#f5f4f0}
+.phone-preview .project-choice__type,.phone-preview .project-choice__number{color:#bcbcc2}
+.phone-preview .topic-track button.project-choice.is-active{background:#29292b;border-color:#ff360d;box-shadow:inset 0 0 0 1px #ff360d}
+.phone-preview .phone-dots button::after{background:#77777c}
+.phone-preview .phone-dots button[aria-pressed="true"]::after{background:#ff360d}
