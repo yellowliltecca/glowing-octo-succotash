@@ -871,7 +871,7 @@ html{scroll-behavior:smooth}
 }
 
 @media (max-width:720px){
-  html,body{width:100%;overflow-x:hidden}
+  html,body{width:100%;overflow-x:clip}
   .journey{height:270svh}
   .stage{height:100svh;min-height:640px}
   header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:7px 10px;padding:11px 4vw}
