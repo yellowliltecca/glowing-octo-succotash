@@ -1307,3 +1307,7 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 .stage-contact svg{width:19px;height:19px;flex:none}
 .stage-contact:hover{background:#168ac2}
 @media(max-width:720px){.stage-contact{right:4%;top:12px;padding:10px 13px}}
+
+@keyframes portfolio-action-pulse{0%,100%{background:#101010;color:#fff}50%{background:#ff360d;color:#101010}}
+.phone-preview .intro .action{animation:portfolio-action-pulse 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.phone-preview .intro .action{animation:none}}
