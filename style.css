@@ -1329,3 +1329,9 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 .viewer #launch:active,.phone-preview .viewer #launch:active{transform:translateY(3px) scale(.97);box-shadow:none}
 .viewer #launch[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.viewer #launch{transition:none}}
+
+/* Orange ISO Enter key, matching the portfolio accent. */
+.viewer #launch,.phone-preview .viewer #launch{background:linear-gradient(145deg,#ff784b 0%,#d92b08 42%,#8c1905 100%);color:#101010}
+.viewer #launch::after{background:linear-gradient(150deg,#ff572b,#ff360d 85%)}
+.viewer #launch .launch-caption{color:#101010}
+.viewer #launch:hover,.phone-preview .viewer #launch:hover{background:linear-gradient(145deg,#ff936c,#e63812 40%,#a32108);color:#101010}
