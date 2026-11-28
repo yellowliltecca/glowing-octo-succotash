@@ -1,0 +1,52 @@
+name: Optimize local fonts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/optimize-fonts.yml']
+permissions:
+  contents: write
+jobs:
+  convert:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install fonttools brotli
+      - name: Convert existing fonts without removing glyphs
+        run: |
+          python <<'PY'
+          from pathlib import Path
+          from fontTools.ttLib import TTFont
+          css = Path('style.css')
+          original = css.read_text()
+          updated = original
+          for name in ['RobotoCondensed-Bold','RobotoCondensed-BoldItalic','NotoSans-CondensedBlack']:
+              src = Path('fonts') / (name + '.ttf')
+              dst = src.with_suffix('.woff2')
+              if not src.is_file():
+                  raise FileNotFoundError(src)
+              if not dst.exists():
+                  font = TTFont(src)
+                  font.flavor = 'woff2'
+                  font.save(dst)
+                  font.close()
+              print(f'{src.name}: {src.stat().st_size} -> {dst.stat().st_size} bytes')
+              updated = updated.replace('fonts/'+name+'.ttf") format("truetype")', 'fonts/'+name+'.woff2") format("woff2")')
+          if updated != original:
+              css.write_text(updated)
+              index = Path('index.html')
+              index.write_text(index.read_text().replace('style.css?v=editorial26','style.css?v=editorial27'))
+          PY
+      - name: Commit compressed fonts
+        run: |
+          git add fonts/*.woff2 style.css index.html
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Compress existing fonts to WOFF2"
+          git push origin HEAD:main
