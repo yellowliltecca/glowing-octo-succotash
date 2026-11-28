@@ -162,7 +162,7 @@ if (phone) {
   q('.project-count').setAttribute('aria-live', 'polite');
   phoneCue = document.createElement('div');
   phoneCue.className = 'phone-start-note';
-  phoneCue.textContent = '08 ПРОЕКТОВ · СВАЙП ВВЕРХ';
+  phoneCue.textContent = 'СВАЙПНИТЕ ВВЕРХ';
   stage.append(phoneCue);
   const dots = document.createElement('div');
   dots.className = 'phone-dots';
@@ -613,18 +613,19 @@ function measurePhone() {
   const h = stage.clientHeight;
   const wide = w > h;
   const footerHeight = viewer.offsetHeight;
-  const gap = wide ? 6 : 12;
+  const gap = wide ? 6 : 14;
   const aspect = 4 / 3;
-  const edge = wide ? 8 : 16;
-  const width = Math.max(1, Math.min(w - 2 * edge, Math.max(1, h - footerHeight - gap - 2 * edge) * aspect));
+  const edge = wide ? 8 : 12;
+  const galleryTop = wide ? 8 : 64;
+  const width = Math.max(1, Math.min(w - 2 * edge, Math.max(1, h - footerHeight - gap - galleryTop - edge) * aspect));
   const height = width / aspect;
   const introBottom = intro.offsetTop + intro.offsetHeight;
-  const clearance = Math.max(1, h - introBottom - 38);
+  const clearance = Math.max(1, h - introBottom - (wide ? 20 : 54));
   const startWidth = Math.max(1, Math.min(w * (wide ? .43 : .86), (wide ? h * .62 : clearance) * aspect, width));
   const startHeight = startWidth / aspect;
   const startY = wide ? Math.max(edge, (h - startHeight) * .52) :
-    Math.max(introBottom + 6, introBottom + (clearance - startHeight) / 2);
-  const top = Math.max(edge, (h - height - footerHeight - gap) / 2);
+    introBottom + 10 + Math.max(0, (clearance - startHeight - 10) / 2);
+  const top = wide ? Math.max(edge, (h - height - footerHeight - gap) / 2) : Math.max(galleryTop, (h - height - footerHeight - gap) * .40);
   if (rig.style.width !== width + 'px') rig.style.width = width + 'px';
   if (rig.style.height !== height + 'px') rig.style.height = height + 'px';
   phoneLayout = {w, width, startY, startX: wide ? w * .73 : w / 2, initialScale: startWidth / width, top};
@@ -663,19 +664,20 @@ function paintPhone() {
     const y = mix(startY, top, t);
     rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
   }
-  const fade = ease(clamp(progress / .32));
+  const fade = ease(clamp(progress / .20));
   if (fade !== lastPhoneFade) {
     lastPhoneFade = fade;
     intro.style.opacity = stripe.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
+    intro.style.visibility = fade >= 1 ? 'hidden' : 'visible';
     if (intro.inert !== (fade > .75)) intro.inert = fade > .75;
   }
-  const reveal = ease(clamp((progress - .55) / .15));
+  const reveal = ease(clamp((progress - .38) / .24));
   if (reveal !== lastPhoneReveal) {
     lastPhoneReveal = reveal;
     viewer.style.opacity = reveal;
     viewer.style.visibility = reveal ? 'visible' : 'hidden';
     if (viewer.inert !== (reveal < .85)) viewer.inert = reveal < .85;
-    stageContact?.classList.toggle('is-visible', reveal >= .85);
+    stageContact?.classList.toggle('is-visible', reveal >= .70);
   }
 }
 
@@ -816,7 +818,7 @@ if (phone) {
     const generation = ++entranceGeneration;
     const start = scrollY;
     const target = phoneTop + phoneSpan * .8;
-    const duration = reduced.matches ? 0 : 2800;
+    const duration = reduced.matches ? 0 : 2200;
     const started = performance.now();
     const frame = now => {
       if (generation !== entranceGeneration) return;
