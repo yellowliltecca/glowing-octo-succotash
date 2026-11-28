@@ -1254,3 +1254,8 @@ footer{background:#101010;color:white;border:0;padding:24px 4%}
 .phone-preview .topic-track button.project-choice.is-active{background:#29292b;border-color:#ff360d;box-shadow:inset 0 0 0 1px #ff360d}
 .phone-preview .phone-dots button::after{background:#77777c}
 .phone-preview .phone-dots button[aria-pressed="true"]::after{background:#ff360d}
+
+/* Rounded gallery thumbnails and cards */
+.topic-track button.project-choice,.phone-preview .topic-track button.project-choice{border-radius:16px;overflow:hidden}
+.project-choice__thumb,.phone-preview .project-choice__thumb{border-radius:10px;overflow:hidden}
+.project-choice__thumb img,.project-choice__thumb picture{border-radius:inherit}
