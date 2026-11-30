@@ -171,7 +171,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let activeFrame = q('.glass iframe');
 const phone = matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1440px)').matches;
 if (phone) {
-  for (const project of projects) project.image = 'art/phone/' + project.slug + '.webp?v=fit2';
+  for (const project of projects) project.image = 'art/phone/' + project.slug + '.webp?v=fit3';
 }
 let poster;
 let phoneDots = [];
