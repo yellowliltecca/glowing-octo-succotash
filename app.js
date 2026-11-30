@@ -118,6 +118,36 @@ const projects = [
     ],
     "accent": "#6FD4FF",
     "image": "art/kairn.webp"
+  },
+  {
+    "slug": "legenda",
+    "name": "ЛЕГЕНДА",
+    "topic": "Бойцовский клуб в Энгельсе",
+    "type": "Сайт спортивного клуба",
+    "url": "https://yellowliltecca.github.io/expert-octo-chainsaw/",
+    "palette": [
+      "#131313",
+      "#b01e24",
+      "#eee9df",
+      "#69645d"
+    ],
+    "accent": "#b01e24",
+    "image": "art/legenda.webp"
+  },
+  {
+    "slug": "prag",
+    "name": "ПРАГ",
+    "topic": "Студия межкомнатных дверей",
+    "type": "Интерактивный каталог дверей",
+    "url": "https://yellowliltecca.github.io/prag-door-studio/",
+    "palette": [
+      "#f4efe6",
+      "#30251d",
+      "#755439",
+      "#d9cdc0"
+    ],
+    "accent": "#30251d",
+    "image": "art/prag.webp"
   }
 ];
 
@@ -344,6 +374,8 @@ function moveTo(index, instant = false) {
 
 // Editorial portfolio cards retain the original interactive preview selection.
 const workLabels = {
+  legenda: ["СПОРТ", "ЕДИНОБОРСТВА", "КЛУБ"],
+  prag: ["ИНТЕРЬЕР", "ДВЕРИ", "КАТАЛОГ"],
   obverse: ['E-COMMERCE', 'FASHION', 'CONCEPT STORE'],
   omg: ['САЙТ СТУДИИ', 'ТАТУИРОВКИ', 'АРТ'],
   'maison-vell': ['LOOKBOOK', 'МОДА', 'КОЛЛЕКЦИЯ'],
