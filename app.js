@@ -122,7 +122,7 @@ const projects = [
   {
     "slug": "legenda",
     "name": "ЛЕГЕНДА",
-    "topic": "Бойцовский клуб в Энгельсе",
+    "topic": "Клуб единоборств",
     "type": "Сайт спортивного клуба",
     "url": "https://yellowliltecca.github.io/expert-octo-chainsaw/",
     "palette": [
