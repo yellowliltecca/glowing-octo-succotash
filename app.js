@@ -124,7 +124,7 @@ const projects = [
     "name": "ЛЕГЕНДА",
     "topic": "Клуб единоборств",
     "type": "Сайт спортивного клуба",
-    "url": "https://yellowliltecca.github.io/expert-octo-chainsaw/",
+    "url": "https://legenda64.ru/",
     "palette": [
       "#131313",
       "#b01e24",
@@ -517,7 +517,7 @@ function carouselCardPitch() {
 function scrub(delta) {
   const span = scrollSpan();
   const start = journey.offsetTop + span * CAROUSEL_START;
-  const end = journey.offsetTop + span * Math.min(0.985, CAROUSEL_START + CAROUSEL_STEP * MAX_PROJECT_INDEX);
+  const end = journey.offsetTop + span * CAROUSEL_END;
   // One card-width gesture always advances exactly one project, on both touch and trackpads.
   const distance = delta * span * CAROUSEL_STEP / carouselCardPitch();
   window.scrollTo({top: Math.max(start, Math.min(end, scrollY + distance)), behavior: 'instant'});
@@ -614,8 +614,10 @@ function scrollInside(progress, force = false) {
 }
 
 const CAROUSEL_START = 0.58;
-const CAROUSEL_STEP = 0.055;
+// Keep the last project centered before the sticky stage leaves the viewport.
+const CAROUSEL_END = 0.96;
 const MAX_PROJECT_INDEX = Math.max(0, projects.length - 1);
+const CAROUSEL_STEP = (CAROUSEL_END - CAROUSEL_START) / Math.max(1, MAX_PROJECT_INDEX);
 function projectPositionFromProgress(progress) {
   return Math.max(0, Math.min(MAX_PROJECT_INDEX, (progress - CAROUSEL_START) / CAROUSEL_STEP));
 }
