@@ -188,7 +188,7 @@ if (phone) {
   poster.src = projects[0].image;
   rig.replaceChildren(poster);
   activeFrame = null;
-  q('.swipe-label span').textContent = 'Свайпните по карточкам';
+  q('.swipe-label span').textContent = 'Листайте вбок';
   q('.project-count').setAttribute('aria-live', 'polite');
   phoneCue = document.createElement('div');
   phoneCue.className = 'phone-start-note';
@@ -270,7 +270,7 @@ function updateProjectControls(index) {
     phoneDots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
   }
   launch.href = projects[index].url;
-  launch.textContent = 'Открыть ' + projects[index].name;
+  launch.textContent = phone ? 'Открыть сайт' : 'Открыть ' + projects[index].name;
 }
 
 function showProject(index) {
@@ -655,20 +655,16 @@ function measurePhone() {
   const gap = Math.max(8, Math.min(20, h * .017));
   const aspect = 4 / 3;
   const galleryTop = h < 450 ? 48 : 64;
-  const availableHeight = h - footerHeight - gap - galleryTop - edge;
-  const width = 4 * fitDevice(w - 2 * edge, availableHeight, 4, 3);
+  const split = wide && w >= 530 && h <= 550;
+  const pane = split ? w * .52 : w;
+  const availableHeight = split ? h - edge*2 : h - footerHeight - gap - galleryTop - edge;
+  const width = 4 * fitDevice(pane - 2*edge, availableHeight, 4, 3);
   const height = width / aspect;
-  const introBottom = intro.offsetTop + intro.offsetHeight;
-  const clearance = Math.max(1, h - introBottom - (wide ? 20 : 54));
-  const startWidth = 4 * fitDevice(Math.min(w * (wide ? .43 : .86), width), wide ? h * .62 : Math.max(1, clearance - 10), 4, 3);
-  const startHeight = startWidth / aspect;
-  const startY = wide ? Math.max(edge, (h - startHeight) * .52) :
-    introBottom + 10 + Math.max(0, (clearance - startHeight - 10) / 2);
-  const top = galleryTop + Math.max(0, availableHeight - height) / 2;
-  if (rig.style.width !== width + 'px') rig.style.width = width + 'px';
-  if (rig.style.height !== height + 'px') rig.style.height = height + 'px';
-  phoneLayout = {w, width, startY, startX: wide ? w * .73 : w / 2, initialScale: startWidth / width, top, maxOffset: Math.max(0, h - top - height - footerHeight - gap - edge)};
-  const viewerTop = (top + height + gap) + 'px';
+  const top = split ? (h-height)/2 : galleryTop + Math.max(0, availableHeight-height)/2;
+  rig.style.width = width + 'px';
+  rig.style.height = height + 'px';
+  phoneLayout = {w:pane, width, startY:h+8, initialScale:.92, top};
+  const viewerTop = (split ? Math.max(50,(h-footerHeight+40)/2) : top+height+gap)+'px';
   if (viewer.style.top !== viewerTop) viewer.style.top = viewerTop;
   phoneSpan = scrollSpan();
   phoneTop = scrollY + journey.getBoundingClientRect().top;
@@ -690,7 +686,7 @@ function paintPhone() {
   const progress = clamp((scrollY - phoneTop) / phoneSpan);
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
-  const {w, width, startX, startY, initialScale, top, maxOffset} = phoneLayout;
+  const {w, width, startY, initialScale, top} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
   if (t !== lastPhoneZoom) {
     lastPhoneZoom = t;
@@ -699,12 +695,10 @@ function paintPhone() {
     stage.style.setProperty('--zoom-dark', shade);
     header.style.setProperty('--zoom-dark', shade);
     const scale = mix(initialScale, 1, t);
-    const x = mix(startX, w / 2, t) - width * scale / 2;
+    const x = w / 2 - width * scale / 2;
     const y = mix(startY, top, t);
     rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
-    // Keep the emerging carousel below the moving tablet, not behind its bezel.
-    const offset = Math.max(0, y + width * scale * .75 - (top + width * .75));
-    viewer.style.transform = 'translate3d(-50%,' + Math.min(offset,maxOffset).toFixed(2) + 'px,0)';
+    viewer.style.transform = 'translateX(-50%)';
   }
   const fade = ease(clamp(progress / .20));
   if (fade !== lastPhoneFade) {
@@ -848,65 +842,43 @@ function prefetchProjectPages() {
 updateProjectControls(0);
 if (phone) {
   measurePhone();
-  // One deliberate vertical swipe completes the entire tablet entrance.
-  // Leave horizontal gallery gestures and subsequent page scrolling native.
-  let entranceTouch = null;
-  let entranceAnimating = false;
-  let entranceGeneration = 0;
-  const cancelEntrance = () => { entranceGeneration++; entranceAnimating = false; };
-  document.querySelectorAll('header a, .mobile-menu summary').forEach(el => el.addEventListener('click', cancelEntrance));
-  window.addEventListener('wheel', cancelEntrance, {passive:true});
-  function animatePhoneEntrance() {
-    if (entranceAnimating) return;
-    entranceAnimating = true;
-    const generation = ++entranceGeneration;
-    const start = scrollY;
-    const target = phoneTop + phoneSpan * .8;
-    const duration = reduced.matches ? 0 : 2200;
-    const started = performance.now();
-    const frame = now => {
-      if (generation !== entranceGeneration) return;
-      const p = duration ? Math.min(1, (now - started) / duration) : 1;
-      const eased = p * p * (3 - 2 * p);
-      window.scrollTo({top: start + (target - start) * eased, behavior: 'instant'});
-      if (p < 1) requestAnimationFrame(frame);
-      else entranceAnimating = false;
-    };
-    requestAnimationFrame(frame);
+  // Keep vertical scrolling native. Only a horizontal swipe changes the preview.
+  let swipe;
+  rig.addEventListener('pointerdown', e => {
+    if (e.isPrimary && !viewer.inert) {
+      swipe = {id:e.pointerId,x:e.clientX,y:e.clientY};
+      rig.setPointerCapture(e.pointerId);
+    }
+  });
+  rig.addEventListener('pointercancel', () => { swipe = null; });
+  rig.addEventListener('pointerup', e => {
+    if (!swipe || swipe.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > Math.max(32, Math.abs(dy)*1.3)) moveTo(selected - Math.sign(dx));
+  });
+  const controls = q('.viewer-footer');
+  for (const step of [-1,1]) {
+    const arrow = document.createElement('button');
+    arrow.type = 'button';
+    arrow.className = 'gallery-arrow';
+    arrow.setAttribute('aria-label',step < 0 ? 'Предыдущий проект' : 'Следующий проект');
+    arrow.addEventListener('click',()=>moveTo((selected+step+projects.length)%projects.length));
+    if (step < 0) controls.prepend(arrow);
+    else controls.append(arrow);
   }
-  q('.action').addEventListener('click', event => {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    showProject(0);
-    animatePhoneEntrance();
-  }, true);
-  stage.addEventListener('touchstart', event => {
-    entranceTouch = null;
-    if (entranceAnimating) cancelEntrance();
-    if (event.touches.length !== 1 || event.target.closest('.viewer, a, button')) return;
-    if (entranceAnimating || scrollY < phoneTop - 4 || scrollY > phoneTop + phoneSpan * .12) return;
-    const touch = event.touches[0];
-    entranceTouch = {x: touch.clientX, y: touch.clientY, triggered: false};
-  }, {passive: true});
-  stage.addEventListener('touchmove', event => {
-    if (!entranceTouch || event.touches.length !== 1) return;
-    const touch = event.touches[0];
-    const dx = touch.clientX - entranceTouch.x;
-    const dy = entranceTouch.y - touch.clientY;
-    if (!entranceTouch.triggered && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
-      entranceTouch = null;
-      return;
+  measurePhone();
+  // Preserve the gallery across orientation changes without moving readers of later sections.
+  let landscape = innerWidth > innerHeight;
+  window.addEventListener('resize', () => {
+    const next = innerWidth > innerHeight;
+    if (landscape === next) return;
+    landscape = next;
+    if (previousPhoneProgress >= .6 && previousPhoneProgress <= 1 &&
+        stage.getBoundingClientRect().top >= -2) {
+      window.scrollTo({top: journey.offsetTop + scrollSpan() * .8, behavior: 'instant'});
     }
-    if (entranceTouch.triggered || (dy > 12 && dy > Math.abs(dx) * 1.2)) {
-      if (event.cancelable) event.preventDefault();
-      if (!entranceTouch.triggered) {
-        entranceTouch.triggered = true;
-        animatePhoneEntrance();
-      }
-    }
-  }, {passive: false});
-  stage.addEventListener('touchend', () => { entranceTouch = null; }, {passive: true});
-  stage.addEventListener('touchcancel', () => { entranceTouch = null; }, {passive: true});
+  });
   let measurePending = false;
   const scheduleMeasure = () => {
     if (measurePending) return;
