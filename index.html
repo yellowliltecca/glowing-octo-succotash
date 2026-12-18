@@ -8,6 +8,17 @@ html body #top .hero-links a.telegram-link:after{display:none}
 html body #top .hero-links a.telegram-link:hover{background:#0867b0;box-shadow:0 0 28px #1faaff80}
 @media(max-height:680px){#top .hero-links{padding-top:1.2svh}html body #top .hero-links a.telegram-link{min-height:42px;font-size:16px;padding-inline:19px}}
 @media(max-height:480px) and (orientation:landscape){html body #top .hero-links a.action{bottom:calc(44px + 3svh)}}
+</style><style>
+@media(prefers-reduced-motion:no-preference){
+ html:not(.phone-preview) #top .stage .arrival{opacity:1;visibility:visible;transform:translateY(110%);transition:transform .75s cubic-bezier(.22,.8,.25,1);animation:none}
+ html:not(.phone-preview) #top .stage .intro[inert]+.arrival{transform:translateY(0)}
+ @keyframes heroTextIn{from{opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}
+ @keyframes heroLinksIn{from{opacity:0}to{opacity:1}}
+ html:is(.entering,.mobile-entering) #top .intro>*{animation:heroTextIn .85s cubic-bezier(.22,.7,.25,1) backwards}
+ html:is(.entering,.mobile-entering) #top .intro h1{animation-delay:.11s}
+ html:is(.entering,.mobile-entering) #top .intro .summary-copy{animation-delay:.23s}
+ html:is(.entering,.mobile-entering) #top .intro .hero-links{animation:heroLinksIn .7s ease .34s backwards}
+}
 </style></head><body>
 <header><a class="wordmark" href="#top">yellowliltecca.</a>
 <nav aria-label="Навигация"><a href="#top"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg>Главная</a><a href="#projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v13H3z M9 7V4h6v3 M7 7v13 M17 7v13"/></svg>Проекты</a><a href="#services"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Услуги</a><a href="#contacts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 6l10 8L22 6"/></svg>Контакты</a></nav>
