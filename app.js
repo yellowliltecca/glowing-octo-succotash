@@ -682,8 +682,35 @@ function measurePhone() {
   requestPaint();
 }
 
+let motionProgress = null;
+let motionVelocity = 0;
+let motionTime = 0;
+
 function paintPhone() {
-  const progress = clamp((scrollY - phoneTop) / phoneSpan);
+  const target = Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan));
+  const now = performance.now();
+  if (motionProgress === null || reduced.matches) {
+    motionProgress = target;
+    motionVelocity = 0;
+    motionTime = 0;
+  } else if (motionProgress !== target || motionVelocity !== 0) {
+    // Exact critically damped step in seconds. Limit long frames after tab suspension.
+    const dt = motionTime ? Math.min(.034, (now - motionTime) / 1000) : 1/120;
+    const rate = 16;
+    const distance = motionProgress - target;
+    const delta = (motionVelocity + rate * distance) * dt;
+    const decay = Math.exp(-rate * dt);
+    motionProgress = target + (distance + delta) * decay;
+    motionVelocity = (motionVelocity - rate * delta) * decay;
+    if (Math.abs(motionProgress - target) < .00015 && Math.abs(motionVelocity) < .004) {
+      motionProgress = target;
+      motionVelocity = motionTime = 0;
+    } else {
+      motionTime = now;
+      requestPaint();
+    }
+  }
+  const progress = motionProgress;
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
   const {w, width, startY, initialScale, top} = phoneLayout;
@@ -700,14 +727,14 @@ function paintPhone() {
     rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
     viewer.style.transform = 'translateX(-50%)';
   }
-  const fade = ease(clamp(progress / .20));
+  const fade = ease(clamp(progress / .24));
   if (fade !== lastPhoneFade) {
     lastPhoneFade = fade;
     intro.style.opacity = stripe.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
     intro.style.visibility = fade >= 1 ? 'hidden' : 'visible';
     if (intro.inert !== (fade > .75)) intro.inert = fade > .75;
   }
-  const reveal = ease(clamp((progress - .38) / .24));
+  const reveal = ease(clamp((progress - .49) / .15));
   if (reveal !== lastPhoneReveal) {
     lastPhoneReveal = reveal;
     viewer.style.opacity = reveal;
