@@ -683,7 +683,13 @@ function measurePhone() {
   const top = split ? (h-height)/2 : galleryTop + Math.max(0, availableHeight-height)/2;
   rig.style.width = width + 'px';
   rig.style.height = height + 'px';
-  phoneLayout = {w:pane, width, startY:h+8, initialScale:.92, top};
+  // Layout offsets ignore the active zoom during a resize.
+  const cards = intro.querySelector('.samples');
+  let anchor = cards.offsetHeight/2;
+  for (let node=cards; node && node!==stage; node=node.offsetParent) anchor+=node.offsetTop;
+  anchor = Math.max(.18*h, Math.min(.51*h, anchor));
+  intro.style.transformOrigin = '50% '+(anchor-intro.offsetTop)+'px';
+  phoneLayout = {w:pane, width, anchor, startX:w/2, top};
   const viewerTop = (split ? Math.max(50,(h-footerHeight+40)/2) : top+height+gap)+'px';
   if (viewer.style.top !== viewerTop) viewer.style.top = viewerTop;
   phoneSpan = scrollSpan();
@@ -736,7 +742,7 @@ function paintPhone() {
   const progress = smoothEntrance(Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan)));
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
-  const {w, width, startY, initialScale, top} = phoneLayout;
+  const {w, width, anchor, startX, top} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
   if (t !== lastPhoneZoom) {
     lastPhoneZoom = t;
@@ -744,20 +750,30 @@ function paintPhone() {
     const shade = t.toFixed(3);
     stage.style.setProperty('--zoom-dark', shade);
     header.style.setProperty('--zoom-dark', shade);
-    const scale = mix(initialScale, 1, t);
-    const x = w / 2 - width * scale / 2;
-    const y = mix(startY, top, t);
+    const focus = reduced.matches ? 0 : ease(clamp(progress/.42));
+    const expand = reduced.matches ? t : ease(clamp((progress-.115)/.475));
+    const appear = reduced.matches ? t : ease(clamp((progress-.155)/.16));
+    intro.style.transform = focus ? 'scale('+(1+.68*focus)+')' : '';
+    const dim = reduced.matches ? 0 : ease(clamp((progress-.045)/.165));
+    intro.style.setProperty('--copy-opacity', String(1-dim));
+    stripe.style.transform = focus ? 'scale('+(1+.32*focus)+')' : '';
+    rig.style.opacity = appear;
+    rig.style.visibility = appear ? 'visible' : 'hidden';
+    rig.style.pointerEvents = appear === 1 ? 'auto' : 'none';
+    const scale = mix(.34, 1, expand);
+    const x = mix(startX,w/2,expand) - width * scale / 2;
+    const y = mix(anchor,top+width*.375,expand) - width*.375*scale;
     rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
     viewer.style.transform = 'translateX(-50%)';
   }
-  const fade = ease(clamp(progress / .24));
+  const fade = reduced.matches ? t : ease(clamp((progress-.09)/.245));
   if (fade !== lastPhoneFade) {
     lastPhoneFade = fade;
     intro.style.opacity = stripe.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
     intro.style.visibility = fade >= 1 ? 'hidden' : 'visible';
     if (intro.inert !== (fade > .75)) intro.inert = fade > .75;
   }
-  const reveal = ease(clamp((progress - .49) / .15));
+  const reveal = reduced.matches ? t : ease(clamp((progress - .44) / .18));
   if (reveal !== lastPhoneReveal) {
     lastPhoneReveal = reveal;
     viewer.style.translate = reduced.matches ? '' : '0 '+(14*(1-reveal))+'px';
