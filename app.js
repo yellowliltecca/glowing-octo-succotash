@@ -369,7 +369,7 @@ function moveTo(index, instant = false) {
     topicWindow.scrollTo({left: index * phonePitch, behavior: 'instant'});
     const relativeTop = journey.getBoundingClientRect().top;
     if (relativeTop > -phoneSpan * .7 || relativeTop < -phoneSpan) {
-      window.scrollTo({top: phoneTop + phoneSpan * .8, behavior: reduced.matches ? 'instant' : 'smooth'});
+      window.scrollTo({top: phoneTop + phoneSpan * .59, behavior: reduced.matches ? 'instant' : 'smooth'});
     }
     return;
   }
@@ -681,15 +681,20 @@ function measurePhone() {
   const width = 4 * fitDevice(pane - 2*edge, availableHeight, 4, 3);
   const height = width / aspect;
   const top = split ? (h-height)/2 : galleryTop + Math.max(0, availableHeight-height)/2;
-  rig.style.width = width + 'px';
-  rig.style.height = height + 'px';
+
   // Layout offsets ignore the active zoom during a resize.
   const cards = intro.querySelector('.samples');
+  let originX = cards.offsetWidth/2;
+  for(let n=cards;n && n!==stage;n=n.offsetParent)originX+=n.offsetLeft;
+  if(getComputedStyle(cards).position==='absolute')originX=w/2;
   let anchor = cards.offsetHeight/2;
   for (let node=cards; node && node!==stage; node=node.offsetParent) anchor+=node.offsetTop;
-  anchor = Math.max(.18*h, Math.min(.51*h, anchor));
+  anchor = Math.min(.55*h, anchor);
   intro.style.transformOrigin = '50% '+(anchor-intro.offsetTop)+'px';
-  phoneLayout = {w:pane, width, anchor, startX:w/2, top};
+  const center=cards.children[1];
+  phoneLayout = {w:pane,width,anchor:anchor-0.045*cards.offsetHeight,startX:originX,top,
+    startWidth:center.offsetWidth,startHeight:center.offsetHeight,
+    bezel:Math.min(11,Math.max(7,w*.022)),sides:[cards.firstElementChild,cards.lastElementChild]};
   const viewerTop = (split ? Math.max(50,(h-footerHeight+40)/2) : top+height+gap)+'px';
   if (viewer.style.top !== viewerTop) viewer.style.top = viewerTop;
   phoneSpan = scrollSpan();
@@ -739,10 +744,10 @@ function smoothEntrance(target) {
 }
 
 function paintPhone() {
-  const progress = smoothEntrance(Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan)));
+  const progress = smoothEntrance(Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan)*1.48));
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
-  const {w, width, anchor, startX, top} = phoneLayout;
+  const {w,width,anchor,startX,top,startWidth,startHeight,bezel,sides} = phoneLayout;
   const t = reduced.matches ? Number(progress >= .35) : ease(clamp(progress / .64));
   if (t !== lastPhoneZoom) {
     lastPhoneZoom = t;
@@ -750,30 +755,36 @@ function paintPhone() {
     const shade = t.toFixed(3);
     stage.style.setProperty('--zoom-dark', shade);
     header.style.setProperty('--zoom-dark', shade);
-    const focus = reduced.matches ? 0 : ease(clamp(progress/.42));
-    const expand = reduced.matches ? t : ease(clamp((progress-.115)/.475));
-    const appear = reduced.matches ? t : ease(clamp((progress-.155)/.16));
-    intro.style.transform = focus ? 'scale('+(1+.68*focus)+')' : '';
-    const dim = reduced.matches ? 0 : ease(clamp((progress-.045)/.165));
+    const expand = reduced.matches ? t : ease(clamp(progress/.55));
+    const dim = reduced.matches ? t : ease(clamp(progress/.23));
+    const spread = reduced.matches ? t : ease(clamp(progress/.30));
+    intro.style.transform = dim ? 'scale('+(1+.23*dim)+')' : '';
     intro.style.setProperty('--copy-opacity', String(1-dim));
-    stripe.style.transform = focus ? 'scale('+(1+.32*focus)+')' : '';
-    rig.style.opacity = appear;
-    rig.style.visibility = appear ? 'visible' : 'hidden';
-    rig.style.pointerEvents = appear === 1 ? 'auto' : 'none';
-    const scale = mix(.34, 1, expand);
-    const x = mix(startX,w/2,expand) - width * scale / 2;
-    const y = mix(anchor,top+width*.375,expand) - width*.375*scale;
-    rig.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')';
-    viewer.style.transform = 'translateX(-50%)';
+    sides.forEach((card,i)=>{
+      const sign=i?1:-1;
+      card.style.translate=(sign*spread*30)+'vw 0';
+      card.style.rotate=(sign*spread*15)+'deg';
+    });
+    stripe.style.transform = dim ? 'scale('+(1+.3*dim)+')' : '';
+    const bw=mix(startWidth,width,expand);
+    const bh=mix(startHeight,width*.75,expand);
+    const x=mix(startX,w/2,expand)-bw/2;
+    const y=mix(anchor,top+width*.375,expand)-bh/2;
+    rig.style.width=bw+'px';
+    rig.style.height=bh+'px';
+    rig.style.setProperty('--bezel',bezel*ease(clamp((expand-.15)/.8))+'px');
+    rig.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+((1-expand)*2)+'deg)';
+    rig.style.pointerEvents=expand===1?'auto':'none';
+    viewer.style.transform='translateX(-50%)';
   }
-  const fade = reduced.matches ? t : ease(clamp((progress-.09)/.245));
+  const fade = reduced.matches ? t : ease(clamp((progress-.045)/.26));
   if (fade !== lastPhoneFade) {
     lastPhoneFade = fade;
     intro.style.opacity = stripe.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
     intro.style.visibility = fade >= 1 ? 'hidden' : 'visible';
     if (intro.inert !== (fade > .75)) intro.inert = fade > .75;
   }
-  const reveal = reduced.matches ? t : ease(clamp((progress - .44) / .18));
+  const reveal = reduced.matches ? t : ease(clamp((progress - .29) / .24));
   if (reveal !== lastPhoneReveal) {
     lastPhoneReveal = reveal;
     viewer.style.translate = reduced.matches ? '' : '0 '+(14*(1-reveal))+'px';
@@ -910,6 +921,7 @@ function prefetchProjectPages() {
 
 updateProjectControls(0);
 if (phone) {
+  document.documentElement.classList.add('shared-screen');
   measurePhone();
   // Keep vertical scrolling native. Only a horizontal swipe changes the preview.
   let swipe;
