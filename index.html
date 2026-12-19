@@ -124,6 +124,10 @@ html.phone-preview body #top .stage:before{background:repeating-linear-gradient(
 body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows article>a){transition:scale .18s ease,background-color .2s,color .2s}
 body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows article>a):active{scale:.96}
 }
+</style><style>
+#top .intro h1 .glyph{all:unset;position:relative;visibility:hidden}
+#top .intro h1 .glyph[data-char]::after{content:attr(data-char);position:absolute;left:0;top:.09em;visibility:visible;color:#bbff35;font:inherit;line-height:inherit;letter-spacing:inherit}
+#top .intro h1 em .glyph[data-char]::after{color:#fafafa}
 </style></head><body>
 <header><a class="wordmark" href="#top">yellowliltecca.</a>
 <nav aria-label="Навигация"><a href="#top"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg>Главная</a><a href="#projects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v13H3z M9 7V4h6v3 M7 7v13 M17 7v13"/></svg>Проекты</a><a href="#services"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Услуги</a><a href="#contacts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 6l10 8L22 6"/></svg>Контакты</a></nav>
@@ -133,6 +137,71 @@ body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows ar
 <div class="intro">
 <p class="hello">Веб-дизайн и разработка</p>
 <h1>Создаю <span class="samples" aria-hidden="true"><img src="art/kairn.webp" alt=""><img src="art/omg.webp" alt=""><img src="art/maison-vell.webp" alt=""></span> сайты<br>с <em>характером.</em></h1>
+<script>
+(()=>{
+ const title=document.querySelector('#top h1');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ if(motion.matches || location.hash || scrollY>2) return;
+ const chars=[], originals=[];
+ title.setAttribute('aria-label','Создаю сайты с характером.');
+ for(const parent of [title,title.querySelector('em')]){
+   for(const node of Array.from(parent.childNodes)){
+     if(node.nodeType!==3) continue;
+     const row=document.createDocumentFragment(), parts=[];
+     for(const letter of node.data){
+       const part=/\s/.test(letter)?document.createTextNode(letter):document.createElement('i');
+       if(part.nodeType===1){
+         part.className='glyph';
+         part.textContent=letter;
+         part.setAttribute('aria-hidden','true');
+         chars.push(part);
+       }
+       parts.push(part);
+       row.append(part);
+     }
+     originals.push([node,parts]);
+     node.replaceWith(row);
+   }
+ }
+ let done=false, start;
+ function finish(){
+   if(done)return;
+   done=true;
+   for(const [node,parts] of originals){
+     parts[0].before(node);
+     parts.forEach(p=>p.remove());
+   }
+   window.removeEventListener('scroll',skip);
+ }
+ function skip(){if(scrollY>16)finish()}
+ window.addEventListener('scroll',skip,{passive:true});
+ const alphabet='абвгдежзиклмнопрстуфхцчшэюя';
+ function draw(now){
+   if(done)return;
+   if(motion.matches)return finish();
+   if(!start)start=now+200;
+   const elapsed=now-start;
+   for(let i=0;i<chars.length;i++){
+     const age=elapsed-i*74-(i>=11?135:0);
+     if(age<0)break;
+     const part=chars[i];
+     if(!part.className)continue;
+     if(age>=205){
+       part.removeAttribute('data-char');
+       part.style.cssText='all:unset;visibility:visible';
+       part.className='';
+     }else{
+       const value=alphabet[(i*13+Math.floor(age/52)*7)%alphabet.length];
+       if(part.dataset.char!==value)part.dataset.char=value;
+     }
+   }
+   if(elapsed>chars.length*74+350)finish();
+   else requestAnimationFrame(draw);
+ }
+ setTimeout(finish,4200);
+ requestAnimationFrame(draw);
+})();
+</script>
 <p class="summary-copy">От первого эскиза до работающего сайта. Продумываю структуру, рисую интерфейс и пишу код.</p>
 <div class="hero-links"><a class="telegram-link" href="https://t.me/killtimebro" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 3.2 2.9 10.5c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.1.8.8.8.5 0 .7-.2 1-.5l2.3-2.2 4.9 3.6c.9.5 1.5.2 1.7-.9l3.2-15.3c.3-1.3-.5-1.9-1.4-1.5ZM9 13.2l10.7-6.7c.5-.3.9-.1.5.3l-8.8 8-.4 3.4Z"/></svg>Telegram</a><a href="mailto:perfect8658@gmail.com">Почта</a><a class="action" href="#viewer">Смотреть проекты <span aria-hidden="true">↓</span></a></div>
 </div><div class="arrival"><div class="rig"><div class="laptop"><div class="display-hinge"><div class="lid"><div class="camera"></div><div class="glass"><iframe class="project-frame is-visible" title="Предпросмотр выбранного проекта" tabindex="-1" loading="eager" sandbox="allow-scripts allow-same-origin"></iframe></div></div><div class="lid-back" aria-hidden="true"></div></div><div class="base"><div class="hinge"></div><div class="keyboard"></div><div class="trackpad"></div><div class="front-edge" aria-hidden="true"><i></i></div><div class="side-edge" aria-hidden="true"></div></div></div></div>
@@ -207,19 +276,20 @@ document.addEventListener('DOMContentLoaded',()=>{
 document.addEventListener('DOMContentLoaded', () => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches || !window.IntersectionObserver || !Element.prototype.animate) return;
+  const handheld=document.documentElement.classList.contains("phone-preview");
   const observer = new IntersectionObserver(entries => {
     let order = 0;
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
+      if (!entry.isIntersecting || (handheld && entry.intersectionRatio < .14)) continue;
       const el = entry.target;
       observer.unobserve(el);
       if (el.getAnimations().some(a=>a.id==="filter-in") || reduced.matches || el.matches(':focus-within') || entry.boundingClientRect.top < 0) continue;
       el.animate([
-        {opacity:0, translate:'0 22px'},
-        {opacity:1, translate:'0 0'}
-      ], {duration:620, delay:Math.min(order++, 3)*65, easing:'cubic-bezier(.22,.72,.24,1)', fill:'backwards', id:'scroll-in'});
+        {opacity:0, transform:handheld?'translate3d(0,38px,0)':'translate3d(0,22px,0)'},
+        {opacity:1, transform:'translate3d(0,0,0)'}
+      ], {duration:handheld?850:620, delay:Math.min(order++, 3)*(handheld?95:65), easing:'cubic-bezier(.22,.72,.24,1)', fill:'backwards', id:'scroll-in'});
     }
-  }, {rootMargin:'0px 0px -24px 0px'});
+  }, {threshold:handheld ? 0.14 : 0,rootMargin:'0px 0px -24px 0px'});
   document.querySelectorAll([
     '#services .section-label','.services-layout h2','.service-grid article',
     '#about .statement > *','#projects .projects-heading','#projects .filters','#rows > article',
