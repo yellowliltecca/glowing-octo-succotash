@@ -144,14 +144,18 @@ body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows ar
  const touch=navigator.maxTouchPoints>0;
  const nativePulse=touch && typeof navigator.vibrate==='function';
  let toggle;
- if(touch && !nativePulse && 'switch' in HTMLInputElement.prototype){
+ const appleTouch=touch && (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform==='MacIntel');
+ if(appleTouch && !nativePulse){
    const input=document.createElement('input');
    input.type='checkbox';
    input.setAttribute('switch','');
+   input.id='typing-feedback';
    input.tabIndex=-1;
+   input.style.cssText='all:initial;appearance:auto;display:none';
    toggle=document.createElement('label');
    toggle.setAttribute('aria-hidden','true');
-   toggle.style.cssText='position:fixed;left:-100px;top:0;opacity:0;pointer-events:none';
+   toggle.htmlFor=input.id;
+   toggle.style.display='none';
    toggle.append(input);
    document.body.append(toggle);
  }
@@ -165,13 +169,25 @@ body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows ar
    }catch{}
  }
  if(nativePulse || toggle){
-   document.addEventListener('click',event=>{
-     if(!event.isTrusted)return;
+   let origin, lastTouch=-Infinity;
+   function replay(){
+     if(motion.matches)return;
      activated=true;
-     if(!title.contains(event.target) || motion.matches)return;
-     if(!running)play();
      pulse(performance.now());
-   },true);
+     if(!running)play();
+   }
+   title.addEventListener('touchstart',event=>{
+     origin=event.touches.length===1 ? event.touches[0] : null;
+   },{passive:true});
+   title.addEventListener('touchend',event=>{
+     const end=event.changedTouches[0];
+     if(!event.isTrusted || !origin || !end || Math.hypot(end.clientX-origin.clientX,end.clientY-origin.clientY)>10)return;
+     lastTouch=performance.now();
+     replay();
+   },{passive:true});
+   title.addEventListener('click',event=>{
+     if(event.isTrusted && performance.now()-lastTouch>500)replay();
+   });
    title.style.pointerEvents='auto';
    title.style.cursor='pointer';
  }
