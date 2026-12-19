@@ -726,7 +726,7 @@ function smoothEntrance(target) {
   } else if (motionProgress !== target || motionVelocity !== 0) {
     // Exact critically damped step in seconds. Limit long frames after tab suspension.
     const dt = motionTime ? Math.min(.034, (now - motionTime) / 1000) : 1/120;
-    const rate = phone ? 6.35 : 16;
+    const rate = phone ? 5.85 : 16;
     const distance = motionProgress - target;
     const delta = (motionVelocity + rate * distance) * dt;
     const decay = Math.exp(-rate * dt);
@@ -744,7 +744,11 @@ function smoothEntrance(target) {
 }
 
 function paintPhone() {
-  const progress = smoothEntrance(Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan)*1.23));
+  const fraction = (scrollY - phoneTop) / phoneSpan;
+  const progress = smoothEntrance(Math.min(.65, clamp(fraction)*1.14));
+  const exit = reduced.matches ? 0 : ease(clamp((fraction-.78)/.22));
+  rig.style.scale = exit ? String(1-.055*exit) : '';
+  viewer.style.scale = exit ? String(1-.035*exit) : '';
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
   const {w,width,anchor,startX,top,startWidth,startHeight,bezel,sides} = phoneLayout;
@@ -801,6 +805,7 @@ let desktopGeometry = null;
 function paint() {
   pendingPaint = false;
   if (phone) return paintPhone();
+  rig.style.scale = viewer.style.scale = "";
   const width = stage.clientWidth;
   const height = stage.clientHeight;
   const compactLandscape = width <= 900 && height <= 520 && width > height;
