@@ -368,7 +368,7 @@ function moveTo(index, instant = false) {
     window.clearTimeout(phoneSelectionTimer);
     topicWindow.scrollTo({left: index * phonePitch, behavior: 'instant'});
     const relativeTop = journey.getBoundingClientRect().top;
-    if (relativeTop > -phoneSpan * .7 || relativeTop < -phoneSpan) {
+    if (relativeTop > -phoneSpan * .49 || relativeTop < -phoneSpan) {
       window.scrollTo({top: phoneTop + phoneSpan * .59, behavior: reduced.matches ? 'instant' : 'smooth'});
     }
     return;
@@ -726,7 +726,7 @@ function smoothEntrance(target) {
   } else if (motionProgress !== target || motionVelocity !== 0) {
     // Exact critically damped step in seconds. Limit long frames after tab suspension.
     const dt = motionTime ? Math.min(.034, (now - motionTime) / 1000) : 1/120;
-    const rate = 16;
+    const rate = phone ? 7.6 : 16;
     const distance = motionProgress - target;
     const delta = (motionVelocity + rate * distance) * dt;
     const decay = Math.exp(-rate * dt);
@@ -744,7 +744,7 @@ function smoothEntrance(target) {
 }
 
 function paintPhone() {
-  const progress = smoothEntrance(Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan)*1.48));
+  const progress = smoothEntrance(Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan)*1.23));
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
   const {w,width,anchor,startX,top,startWidth,startHeight,bezel,sides} = phoneLayout;
@@ -755,14 +755,14 @@ function paintPhone() {
     const shade = t.toFixed(3);
     stage.style.setProperty('--zoom-dark', shade);
     header.style.setProperty('--zoom-dark', shade);
-    const expand = reduced.matches ? t : ease(clamp(progress/.55));
-    const dim = reduced.matches ? t : ease(clamp(progress/.23));
-    const spread = reduced.matches ? t : ease(clamp(progress/.30));
+    const expand = reduced.matches ? t : ease(clamp(progress/.59));
+    const dim = reduced.matches ? t : ease(clamp(progress/.275));
+    const spread = reduced.matches ? t : ease(clamp(progress/.36));
     intro.style.transform = dim ? 'scale('+(1+.23*dim)+')' : '';
     intro.style.setProperty('--copy-opacity', String(1-dim));
     sides.forEach((card,i)=>{
       const sign=i?1:-1;
-      card.style.translate=(sign*spread*30)+'vw 0';
+      card.style.translate=(sign*spread*34)+'vw 0';
       card.style.rotate=(sign*spread*15)+'deg';
     });
     stripe.style.transform = dim ? 'scale('+(1+.3*dim)+')' : '';
@@ -774,13 +774,14 @@ function paintPhone() {
     rig.style.height=bh+'px';
     rig.style.setProperty('--bezel',bezel*ease(clamp((expand-.15)/.8))+'px');
     rig.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+((1-expand)*2)+'deg)';
-    rig.style.pointerEvents=expand===1?'auto':'none';
+    rig.style.pointerEvents=expand>.94?'auto':'none';
     viewer.style.transform='translateX(-50%)';
   }
   const fade = reduced.matches ? t : ease(clamp((progress-.045)/.26));
   if (fade !== lastPhoneFade) {
     lastPhoneFade = fade;
-    intro.style.opacity = stripe.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
+    intro.style.opacity = shadow.style.opacity = phoneCue.style.opacity = 1 - fade;
+    stripe.style.opacity = 1 - fade*.67;
     intro.style.visibility = fade >= 1 ? 'hidden' : 'visible';
     if (intro.inert !== (fade > .75)) intro.inert = fade > .75;
   }
