@@ -141,7 +141,44 @@ body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows ar
 (()=>{
  const title=document.querySelector('#top h1');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- if(motion.matches || location.hash || scrollY>2) return;
+ const touch=navigator.maxTouchPoints>0;
+ const nativePulse=touch && typeof navigator.vibrate==='function';
+ let toggle;
+ if(touch && !nativePulse && 'switch' in HTMLInputElement.prototype){
+   const input=document.createElement('input');
+   input.type='checkbox';
+   input.setAttribute('switch','');
+   input.tabIndex=-1;
+   toggle=document.createElement('label');
+   toggle.setAttribute('aria-hidden','true');
+   toggle.style.cssText='position:fixed;left:-100px;top:0;opacity:0;pointer-events:none';
+   toggle.append(input);
+   document.body.append(toggle);
+ }
+ let activated=false, running=false, lastPulse=-Infinity;
+ function pulse(now){
+   if(!activated || document.hidden || now-lastPulse<60)return;
+   lastPulse=now;
+   try{
+     if(nativePulse)navigator.vibrate(8);
+     else if(toggle)toggle.click();
+   }catch{}
+ }
+ if(nativePulse || toggle){
+   document.addEventListener('click',event=>{
+     if(!event.isTrusted)return;
+     activated=true;
+     if(!title.contains(event.target) || motion.matches)return;
+     if(!running)play();
+     pulse(performance.now());
+   },true);
+   title.style.pointerEvents='auto';
+   title.style.cursor='pointer';
+ }
+ if(!motion.matches && !location.hash && scrollY<=2)play();
+ function play(){
+ running=true;
+ const initialScroll=scrollY;
  const chars=[], originals=[];
  title.setAttribute('aria-label','Создаю сайты с характером.');
  for(const parent of [title,title.querySelector('em')]){
@@ -167,13 +204,14 @@ body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows ar
  function finish(){
    if(done)return;
    done=true;
+   running=false;
    for(const [node,parts] of originals){
      parts[0].before(node);
      parts.forEach(p=>p.remove());
    }
    window.removeEventListener('scroll',skip);
  }
- function skip(){if(scrollY>16)finish()}
+ function skip(){if(Math.abs(scrollY-initialScroll)>16)finish()}
  window.addEventListener('scroll',skip,{passive:true});
  const alphabet='абвгдежзиклмнопрстуфхцчшэюя';
  function draw(now){
@@ -190,6 +228,7 @@ body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows ar
        part.removeAttribute('data-char');
        part.style.cssText='all:unset;visibility:visible';
        part.className='';
+       pulse(now);
      }else{
        const value=alphabet[(i*13+Math.floor(age/52)*7)%alphabet.length];
        if(part.dataset.char!==value)part.dataset.char=value;
@@ -200,6 +239,7 @@ body :is(.filters button,.gallery-arrow,.hero-links a,.talk,#contacts a,#rows ar
  }
  setTimeout(finish,4200);
  requestAnimationFrame(draw);
+ }
 })();
 </script>
 <p class="summary-copy">От первого эскиза до работающего сайта. Продумываю структуру, рисую интерфейс и пишу код.</p>
