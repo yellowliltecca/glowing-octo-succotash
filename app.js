@@ -726,7 +726,7 @@ function smoothEntrance(target) {
   } else if (motionProgress !== target || motionVelocity !== 0) {
     // Exact critically damped step in seconds. Limit long frames after tab suspension.
     const dt = motionTime ? Math.min(.034, (now - motionTime) / 1000) : 1/120;
-    const rate = phone ? 7.6 : 16;
+    const rate = phone ? 6.35 : 16;
     const distance = motionProgress - target;
     const delta = (motionVelocity + rate * distance) * dt;
     const decay = Math.exp(-rate * dt);
@@ -758,18 +758,19 @@ function paintPhone() {
     const expand = reduced.matches ? t : ease(clamp(progress/.59));
     const dim = reduced.matches ? t : ease(clamp(progress/.275));
     const spread = reduced.matches ? t : ease(clamp(progress/.36));
-    intro.style.transform = dim ? 'scale('+(1+.23*dim)+')' : '';
+    intro.style.transform = dim ? 'scale('+(1+.32*dim)+')' : '';
     intro.style.setProperty('--copy-opacity', String(1-dim));
     sides.forEach((card,i)=>{
       const sign=i?1:-1;
-      card.style.translate=(sign*spread*34)+'vw 0';
+      card.style.translate=(sign*spread*52)+'vw 0';
       card.style.rotate=(sign*spread*15)+'deg';
     });
-    stripe.style.transform = dim ? 'scale('+(1+.3*dim)+')' : '';
+    stripe.style.transform = dim ? 'scale('+(1+.42*dim)+')' : '';
     const bw=mix(startWidth,width,expand);
     const bh=mix(startHeight,width*.75,expand);
     const x=mix(startX,w/2,expand)-bw/2;
     const y=mix(anchor,top+width*.375,expand)-bh/2;
+    rig.style.setProperty('--rim',String(expand*(.38+.62*Math.sin(Math.PI*expand))));
     rig.style.width=bw+'px';
     rig.style.height=bh+'px';
     rig.style.setProperty('--bezel',bezel*ease(clamp((expand-.15)/.8))+'px');
