@@ -278,12 +278,32 @@ function showProject(index) {
   if (index === selected) return;
   updateProjectControls(index);
 
+  const direction = Math.sign(index - selected);
   selected = index;
   const project = projects[index];
   if (phone) {
     poster.fetchPriority = 'auto';
-    poster.src = project.image;
-    poster.alt = project.name;
+    const ticket = ++switchToken;
+    const image = new Image();
+    image.className = 'phone-poster';
+    image.alt = project.name;
+    image.src = project.image;
+    const present = () => {
+      if (ticket !== switchToken) return;
+      if (!image.naturalWidth) { poster.src = project.image; poster.alt = project.name; return; }
+      const old = poster;
+      poster = image;
+      rig.replaceChildren(image);
+      if (reduced.matches || viewer.inert || !image.animate) return;
+      old.alt = '';
+      old.style.cssText = 'position:absolute;inset:var(--bezel);width:calc(100% - 2 * var(--bezel));height:calc(100% - 2 * var(--bezel))';
+      rig.append(old);
+      const opts = {duration:320,easing:'cubic-bezier(.22,.7,.25,1)'};
+      image.animate([{transform:'translateX('+direction*12+'px)'},{transform:'none'}],opts);
+      const fade = old.animate([{opacity:1},{opacity:0,transform:'translateX('+(-direction*12)+'px)'}],opts);
+      fade.onfinish = fade.oncancel = () => old.remove();
+    };
+    image.decode().then(present, present);
     return;
   }
   const url = project.url;
@@ -686,8 +706,7 @@ let motionProgress = null;
 let motionVelocity = 0;
 let motionTime = 0;
 
-function paintPhone() {
-  const target = Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan));
+function smoothEntrance(target) {
   const now = performance.now();
   if (motionProgress === null || reduced.matches) {
     motionProgress = target;
@@ -710,7 +729,11 @@ function paintPhone() {
       requestPaint();
     }
   }
-  const progress = motionProgress;
+  return motionProgress;
+}
+
+function paintPhone() {
+  const progress = smoothEntrance(Math.min(.65, clamp((scrollY - phoneTop) / phoneSpan)));
   if (progress === previousPhoneProgress) return;
   previousPhoneProgress = progress;
   const {w, width, startY, initialScale, top} = phoneLayout;
@@ -737,6 +760,7 @@ function paintPhone() {
   const reveal = ease(clamp((progress - .49) / .15));
   if (reveal !== lastPhoneReveal) {
     lastPhoneReveal = reveal;
+    viewer.style.translate = reduced.matches ? '' : '0 '+(14*(1-reveal))+'px';
     viewer.style.opacity = reveal;
     viewer.style.visibility = reveal ? 'visible' : 'hidden';
     if (viewer.inert !== (reveal < .85)) viewer.inert = reveal < .85;
@@ -754,10 +778,12 @@ function paint() {
   const mobile = width <= 720 || compactLandscape;
   const progress = currentProgress();
 
-  // Native smooth scrolling already supplies easing. Do not add a second, lagging tween.
-  const cameraProgress = Math.min(progress, .58);
+  const cameraProgress = smoothEntrance(Math.min(progress, .58));
+  const lift = reduced.matches ? Number(cameraProgress >= .32) : ease(clamp((cameraProgress-.08)/.41));
+  rig.parentElement.style.transform = 'translate3d(0,' + ((1-lift)*110) + '%,0)';
+  rig.parentElement.style.transition = 'none';
   const t = reduced.matches ? Number(progress >= .32) : ease(clamp(cameraProgress / .50));
-  const introOpacity = 1 - ease(clamp(progress / .30));
+  const introOpacity = 1 - ease(clamp(cameraProgress / .29));
   // Fit the complete laptop and its controls inside the same viewport budget.
   if (!desktopGeometry || desktopGeometry.width !== width || desktopGeometry.height !== height) {
     const edge = Math.max(12, Math.min(40, width * .025));
@@ -770,7 +796,7 @@ function paint() {
     desktopGeometry = {width,height,startScale,endScale,endY};
   }
   const {startScale,endScale,endY} = desktopGeometry;
-  const centerX = mix(width * .705, width * .5, t);
+  const centerX = mix(width * .56, width * .5, t);
   const centerY = mix(height * .415, endY, t);
 
   rig.style.left = centerX + 'px';
